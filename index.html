@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0f" />
+  <meta name="description" content="RALLY 80s: CHAPA Y PLOMO — Juego arcade 2.5D de rally y combate vehicular años 80 con 7 coches clásicos, 12 circuitos, motor de audio realista y campeonato de 16 pilotos." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rally 80s" />
+  <title>RALLY 80s: CHAPA Y PLOMO — Campeonato Clásico de Combate</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body class="rally-metal antialiased">
+<!-- Main Game / Intro Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ==================== INTRO OVERLAY ==================== -->
+  <div id="intro-overlay" class="fixed inset-0 z-40 pointer-events-none flex flex-col justify-between p-4">
+    <div class="flex justify-between items-center">
+      <div class="led-box px-3 py-1 rounded-md text-amber-300 text-xs font-mono tracking-widest uppercase">
+        1986 · NACIONAL IV · KM 142
+      </div>
+      <button id="btn-skip-intro" class="pointer-events-auto btn">
+        Saltar intro ▶
+      </button>
+    </div>
+
+    <div class="text-center space-y-2 mb-6">
+      <div id="intro-caption" class="inline-block led-box px-4 py-1.5 rounded-lg text-amber-300 font-mono text-xs sm:text-sm tracking-wide">
+        «Dos faros en el arcén. Un Fiesta rojo. Un 127 con mala idea…»
+      </div>
+      <div id="intro-title-block" class="hidden space-y-2.5">
+        <div class="inline-block px-3 py-0.5 rounded bg-red-700/90 border border-red-400/60 text-[11px] font-mono font-black tracking-[0.25em] text-amber-200 uppercase shadow">
+          EDICIÓN IBÉRICA DE COMBATE
+        </div>
+        <div class="text-4xl sm:text-6xl font-black italic tracking-tighter leading-none">
+          <span class="chrome-title">RALLY 80s</span>
+        </div>
+        <div class="text-sm sm:text-lg font-black tracking-[0.22em] text-amber-400 uppercase drop-shadow-[0_2px_10px_rgba(220,38,38,0.85)]">
+          CHAPA Y PLOMO
+        </div>
+        <div class="text-xs sm:text-sm text-slate-200/90 font-medium">
+          7 Clásicos · 3 Categorías · 16 Pilotos · Asfalto, Tierra y Ciudad
+        </div>
+        <div class="pt-2">
+          <button id="btn-enter-garage" class="pointer-events-auto btn btn-danger px-7 py-3 text-sm rounded-lg shadow-xl tracking-wide uppercase">
+            🏁 ENTRAR AL TALLER
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GARAGE / TALLER SCREEN ==================== -->
+  <div id="garage-screen" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="panel riveted rounded-xl w-full max-w-3xl max-h-[95vh] flex flex-col overflow-hidden">
+      <div class="hazard-strip"></div>
+      <!-- Garage Top Header -->
+      <div class="px-4 py-2.5 border-b border-[var(--border)] bg-black/30 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div id="player-header-avatar" class="portrait-avatar w-10 h-10 rounded-lg border-2 border-amber-400 shadow"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-black italic tracking-tight">
+                <span class="chrome-title">RALLY 80s</span>
+                <span class="text-amber-400 not-italic text-[11px] sm:text-xs tracking-wider ml-1">CHAPA Y PLOMO</span>
+              </h1>
+              <span id="rank-badge" class="led-box text-[11px] font-mono px-2 py-0.5 rounded font-bold text-amber-300">#16 · 0 pts</span>
+            </div>
+            <div id="garage-car-subtitle" class="text-xs text-slate-400 font-mono">Jornada 1 · SEAT 127 (1972)</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="led-box px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm font-bold text-amber-400">
+            💰 <span id="wallet-amount">1.000</span> pts
+          </div>
+          <button id="btn-replay-intro" class="btn py-1.5 px-2" title="Ver intro">🎬</button>
+          <button id="btn-garage-music" class="btn py-1.5 px-2" title="Música">🎵</button>
+          <button id="btn-garage-sound" class="btn py-1.5 px-2" title="Efectos">🔊</button>
+        </div>
+      </div>
+
+      <!-- Garage Hero Showcase: Realistic Photo of Current Car + Live Stats + Repair -->
+      <div class="relative h-40 sm:h-48 w-full overflow-hidden border-b border-[var(--border)] shrink-0 bg-black">
+        <img id="garage-hero-img" alt="Vehículo actual en garaje" class="w-full h-full object-cover object-center opacity-95 transition-all duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e13] via-black/30 to-black/30"></div>
+        <!-- Top-left damage state badge over damaged car photo -->
+        <div id="hero-dmg-badge" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded bg-red-600/95 border border-red-300/60 text-white font-mono font-bold text-[10px] tracking-wide shadow">
+          ⚠️ CHASIS DAÑADO
+        </div>
+        <!-- Top-right quick chassis integrity & repair button -->
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-2 led-box px-2.5 py-1.5 rounded-lg text-white text-[11px]">
+          <div class="w-24">
+            <div class="flex justify-between font-mono text-[10px] mb-0.5">
+              <span class="text-slate-300">CHASIS</span>
+              <span id="hero-hp-pct" class="text-emerald-400">100%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+              <div id="hero-hp-bar" class="h-full bg-emerald-400 transition-all" style="width:100%"></div>
+            </div>
+          </div>
+          <button id="btn-hero-repair" class="hidden btn bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400/60 py-1 px-2 text-[11px]">
+            🔧 Reparar
+          </button>
+        </div>
+
+        <div class="absolute inset-x-0 bottom-0 p-3 sm:px-4 flex flex-wrap items-end justify-between gap-2 text-white">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hero-car-name" class="text-base sm:text-xl font-black italic tracking-tight">SEAT 127</span>
+              <span id="hero-car-year" class="text-xs font-mono px-1.5 py-0.5 rounded bg-white/15 border border-white/20">1972</span>
+              <span id="hero-car-tier" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500 text-black font-black">Nivel 1</span>
+            </div>
+            <div id="hero-car-tagline" class="text-[11px] sm:text-xs text-slate-300 line-clamp-1">Tu primer hierro. Ideal en Nivel 1.</div>
+          </div>
+          <div id="hero-car-stats" class="flex items-center gap-2.5 text-[11px] font-mono led-box px-2.5 py-1.5 rounded-lg text-amber-300"></div>
+        </div>
+      </div>
+
+      <!-- Tabs (Stamped Metallic Plates) -->
+      <div class="px-3.5 py-2 border-b border-[var(--border)] bg-black/35 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <button class="tab-btn active" data-tab="upgrades">🔧 Taller / Armas</button>
+        <button class="tab-btn" data-tab="cars">🚗 Concesionario (7)</button>
+        <button class="tab-btn" data-tab="standings">🏆 Ranking (16)</button>
+      </div>
+
+      <!-- Scrollable Tab Body -->
+      <div class="p-3.5 overflow-y-auto flex-1 space-y-3 text-xs">
+        <!-- TAB 1 (DEFAULT): TALLER, REPARACIÓN, MEJORAS Y OPCIONES -->
+        <div id="tab-upgrades" class="space-y-2.5">
+          <div id="taller-repair-card" class="rounded-lg border border-[var(--border)] p-3 flex flex-wrap items-center justify-between gap-2 bg-black/35"></div>
+          <div id="taller-car-banner" class="text-[11px] text-slate-400"></div>
+          <div id="upgrades-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div class="rounded-lg border border-[var(--border)] p-2.5 flex flex-wrap items-center justify-between gap-2 bg-black/35">
+            <div>
+              <div class="font-bold text-slate-200">Control móvil y opciones</div>
+              <div class="text-slate-400">Pulgar izq: arrastra para acelerar y girar · Pulgar der: Fuego / Nitro / Mina</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-blood-toggle" class="btn">🩸 Modo Gore: OFF</button>
+              <button id="btn-autogas-toggle" class="btn">Auto-Gas: OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DEALERSHIP (7 CARS WITH REALISTIC PHOTOS) -->
+        <div id="tab-cars" class="hidden space-y-2.5">
+          <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- TAB 3: CHAMPIONSHIP STANDINGS (ALL 16 DRIVERS WITH FACES) -->
+        <div id="tab-standings" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-slate-400">
+            <span>Clasificación general del campeonato · 16 pilotos</span>
+            <button id="btn-reset-career" class="text-[11px] text-red-400 hover:underline cursor-pointer">Reiniciar campeonato</button>
+          </div>
+          <div id="garage-standings-list" class="space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Footer Launch CTA -->
+      <div class="px-3.5 py-2.5 border-t border-[var(--border)] bg-black/40 flex items-center justify-between gap-2 shrink-0">
+        <div class="text-xs text-slate-400 hidden sm:block">
+          PC: <kbd class="font-mono text-amber-300">WASD</kbd> · <kbd class="font-mono text-amber-300">F</kbd> Fuego · <kbd class="font-mono text-amber-300">Espacio</kbd> Nitro · <kbd class="font-mono text-amber-300">X</kbd> Mina
+        </div>
+        <button id="btn-start-race" class="btn btn-danger w-full sm:w-auto px-6 py-2.5 text-sm uppercase tracking-wide">
+          🏁 IR A CARRERAS · JORNADA 1
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLASSIC LIVE 3-TIER RACE ENTRY LOBBY ==================== -->
+  <div id="race-select-screen" class="hidden fixed inset-0 z-35 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="panel riveted rounded-xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden">
+      <div class="hazard-strip"></div>
+      <div class="px-4 py-3 border-b border-[var(--border)] bg-black/35 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="rs-title" class="text-base sm:text-lg font-black italic tracking-tight chrome-title">🏁 JORNADA 1 — ELIGE TU CARRERA</h2>
+            <span id="rs-slots-badge" class="led-box text-[11px] font-mono px-2 py-0.5 rounded text-amber-400 font-bold">12 plazas libres</span>
+          </div>
+          <div id="rs-subtitle" class="text-xs text-slate-400">
+            Toca un nivel para inscribirte antes de que los pilotos llenen las 4 plazas de cada parrilla.
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="rs-car-pill" class="led-box text-xs font-mono px-2.5 py-1 rounded-lg font-semibold text-amber-300">SEAT 127 · 100% HP</span>
+          <button id="btn-rs-back" class="btn py-1.5 px-3 text-xs">← Taller</button>
+        </div>
+      </div>
+
+      <!-- Status Banner (No space left / Joined / Countdown) -->
+      <div id="rs-banner" class="hidden mx-3.5 mt-3 rounded-lg border p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <div id="rs-banner-txt" class="font-bold"></div>
+        <button id="btn-rs-action" class="btn btn-danger py-1.5 px-3 text-xs">Continuar</button>
+      </div>
+
+      <!-- 3 Tier Cards with 1 Random Track each + 4 Live-Filling Driver Slots -->
+      <div id="rs-cards" class="p-3.5 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+
+      <div class="px-4 py-2.5 border-t border-[var(--border)] bg-black/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 shrink-0">
+        <span>Las otras 2 carreras se corren en paralelo y reparten puntos del campeonato.</span>
+        <span class="font-mono text-amber-400/90">N1: +3/+2/+1 · N2: +7/+5/+3 · N3: +10/+7/+5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-RACE HUD ==================== -->
+  <div id="race-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+    <div class="fixed top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+      <div class="pointer-events-auto panel rounded-xl px-2.5 py-1.5 flex items-center gap-2.5 text-xs">
+        <div class="led-box rounded-lg px-2 py-0.5 text-center">
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">Pos</div>
+          <div class="font-mono text-base font-black leading-none text-amber-300"><span id="hud-pos">1</span><span class="text-[11px] font-normal opacity-60">/4</span></div>
+        </div>
+        <div class="led-box rounded-lg px-2 py-0.5 text-center">
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">Vuelta</div>
+          <div class="font-mono text-base font-black leading-none text-slate-100"><span id="hud-lap">1</span><span class="text-[11px] font-normal opacity-60">/3</span></div>
+        </div>
+        <div class="hidden sm:block pl-0.5">
+          <div class="text-[9px] text-slate-400 uppercase tracking-wider">Nivel</div>
+          <div class="font-mono text-xs font-black text-amber-400" id="hud-tier-tag">N1</div>
+        </div>
+        <div class="led-box rounded-lg px-2 py-1 font-mono text-xs font-black text-amber-400">
+          +<span id="hud-cash-run">0</span> pts
+        </div>
+      </div>
+
+      <div class="panel rounded-xl px-2.5 sm:px-3 py-1.5 flex items-center gap-2 sm:gap-2.5 text-xs">
+        <div class="w-16 sm:w-24">
+          <div class="flex justify-between text-[10px] mb-0.5 font-semibold">
+            <span>🛡 HP</span>
+            <span id="hud-hp-txt" class="font-mono text-emerald-300">100%</span>
+          </div>
+          <div class="h-2.5 rounded bg-black/80 border border-slate-700 overflow-hidden shadow-inner">
+            <div id="hud-hp-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="w-14 sm:w-20">
+          <div class="flex justify-between text-[10px] mb-0.5 font-semibold">
+            <span>🔫</span>
+            <span id="hud-ammo-txt" class="font-mono text-amber-300">28</span>
+          </div>
+          <div class="h-2.5 rounded bg-black/80 border border-slate-700 overflow-hidden shadow-inner">
+            <div id="hud-ammo-bar" class="h-full bg-amber-400 transition-all duration-100" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="w-14 sm:w-20">
+          <div class="flex justify-between text-[10px] mb-0.5 font-semibold">
+            <span>⚡</span>
+            <span id="hud-mines-txt" class="font-mono text-sky-300">💣2</span>
+          </div>
+          <div class="h-2.5 rounded bg-black/80 border border-slate-700 overflow-hidden shadow-inner">
+            <div id="hud-nitro-bar" class="h-full bg-sky-500" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center gap-1">
+        <button id="btn-race-music" class="btn w-9 h-9 p-0 text-sm" title="Música">🎵</button>
+        <button id="btn-race-sound" class="btn w-9 h-9 p-0 text-sm" title="Efectos">🔊</button>
+        <button id="btn-to-garage" class="btn px-2.5 h-9 text-xs font-bold">Garaje</button>
+      </div>
+    </div>
+
+    <div id="kill-feed" class="fixed top-16 left-1/2 -translate-x-1/2 opacity-0 transition-opacity duration-200">
+      <div id="kill-feed-txt" class="panel rounded-full px-4 py-1 text-xs font-black tracking-wide text-amber-400">💥 ¡RIVAL DESTROZADO!</div>
+    </div>
+
+    <div id="countdown-el" class="hidden fixed inset-0 flex items-center justify-center pointer-events-none">
+      <div id="countdown-txt" class="text-6xl sm:text-8xl font-black italic text-amber-400 drop-shadow-[0_6px_20px_rgba(0,0,0,0.85)]">3</div>
+    </div>
+
+    <div class="fixed bottom-4 right-4 flex items-end gap-3 pointer-events-auto">
+      <div class="flex flex-col gap-2.5 items-center">
+        <button id="btn-mine" class="action-orb w-14 h-14 bg-gradient-to-b from-amber-500 to-amber-700 text-white text-xs">
+          <span class="text-lg leading-none">💣</span>
+          <span class="text-[10px]">MINA</span>
+        </button>
+        <button id="btn-nitro" class="action-orb w-16 h-16 bg-gradient-to-b from-sky-500 to-sky-700 text-white text-xs">
+          <span class="text-xl leading-none">⚡</span>
+          <span class="text-[10px]">NITRO</span>
+        </button>
+      </div>
+      <button id="btn-fire" class="action-orb w-20 h-20 bg-gradient-to-b from-red-500 to-red-700 text-white text-xs transition-opacity">
+        <span class="text-2xl leading-none">🔥</span>
+        <span class="text-[11px]">FUEGO</span>
+        <span id="btn-fire-ammo" class="text-[10px] font-mono opacity-90 leading-none">28</span>
+      </button>
+    </div>
+
+    <div id="stick-hint" class="fixed bottom-6 left-5 panel rounded-xl px-3 py-2 text-[11px] text-slate-300 pointer-events-none">
+      🕹️ Arrastra con el pulgar para acelerar y girar
+    </div>
+  </div>
+
+  <!-- ==================== POST-RACE SUMMARY + CHAMPIONSHIP TABLE ==================== -->
+  <div id="results-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="panel riveted rounded-xl max-w-2xl w-full max-h-[94vh] flex flex-col overflow-hidden text-xs">
+      <div class="hazard-strip"></div>
+      <!-- Top Result Summary -->
+      <div class="px-5 py-2.5 border-b border-[var(--border)] bg-black/35 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <div id="res-title" class="text-base sm:text-lg font-black italic tracking-wide chrome-title">🏆 ¡1.º PUESTO! (+3 pts)</div>
+          <div id="res-subtitle" class="text-[11px] text-slate-300 font-mono">Nivel 1 Popular · Polígono Villaverde</div>
+        </div>
+        <div class="led-box rounded-lg px-3 py-1.5 font-mono text-right">
+          <div class="text-amber-400 font-black text-sm leading-tight" id="res-total-money">+1.000 pts</div>
+          <div class="text-[10px] text-slate-400" id="res-money-break">Premio +750 · Bajas/Pista +250</div>
+        </div>
+      </div>
+
+      <!-- Optional Golden KO TOTAL Extermination Bonus Banner -->
+      <div id="res-ko-banner" class="hidden px-4 py-2 bg-amber-500/20 border-b border-amber-500/45 flex items-center justify-between gap-2 shrink-0">
+        <span class="font-black text-amber-300 text-xs tracking-wide">💀 ¡BONUS EXTERMINIO — TODOS LOS RIVALES DESTRUIDOS!</span>
+        <span id="res-ko-bonus-amt" class="led-box px-2 py-0.5 rounded font-mono font-black text-amber-300 text-xs">+450 pts</span>
+      </div>
+
+      <!-- Switchable Tabs: Ranking General FIRST so mobile users immediately see all +pts! -->
+      <div class="px-4 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0 bg-black/25">
+        <div class="flex items-center gap-1.5">
+          <button id="res-tab-btn-ranking" class="tab-btn active" data-restab="ranking">🏆 Ranking General (J.<span id="res-round-num">1</span>)</button>
+          <button id="res-tab-btn-races" class="tab-btn" data-restab="races">🏁 3 Carreras de la Jornada</button>
+        </div>
+        <button id="btn-replay-pts" class="btn py-1 px-2.5 text-[10px] font-mono shrink-0">
+          🔄 Repetir suma
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="res-scroll-body" class="p-3 overflow-y-auto flex-1 space-y-2.5 bg-black/15">
+        <!-- VIEW 1 (DEFAULT): FULL 16-DRIVER CHAMPIONSHIP RANKING WITH LIVE +PTS SUM -->
+        <div id="res-view-ranking" class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400 px-1">
+            <span>Suma en vivo · N1: +3/+2/+1 · N2: +7/+5/+3 · N3: +10/+7/+5</span>
+            <span class="text-emerald-400">Antes + Jornada = Total</span>
+          </div>
+          <div id="res-championship-table" class="space-y-1"></div>
+        </div>
+
+        <!-- VIEW 2: 3-TIER RACE BREAKDOWN (YOUR RACE + 2 PARALLEL SIMULATED RACES) -->
+        <div id="res-view-races" class="hidden space-y-2">
+          <div class="text-[11px] text-slate-300">
+            Resultados de las 3 categorías disputadas en esta jornada (las otras 2 se simularon según velocidad de coche, piloto y suerte):
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="res-round-races"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="px-4 py-2.5 border-t border-[var(--border)] bg-black/35 grid grid-cols-2 gap-2 shrink-0">
+        <button id="btn-res-garage" class="btn btn-primary py-2.5 text-sm">🔧 Ir al Taller</button>
+        <button id="btn-res-rematch" class="btn btn-danger py-2.5 text-sm">🔥 Siguiente Carrera</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FINAL #1 CHAMPIONSHIP VICTORY MODAL ==================== -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="panel riveted rounded-xl max-w-lg w-full overflow-hidden border-2 border-amber-400/85 shadow-2xl">
+      <div class="hazard-strip"></div>
+      <div class="relative h-44 w-full bg-black overflow-hidden border-b border-[var(--border)]">
+        <img id="vic-car-img" alt="Coche campeón" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent"></div>
+        <div class="absolute top-3 left-4 px-2.5 py-1 rounded bg-amber-400 text-black font-black text-[10px] tracking-widest uppercase shadow">
+          👑 FIN DEL CAMPEONATO · #1 ABSOLUTO
+        </div>
+        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end gap-3 text-white">
+          <div id="vic-avatar" class="portrait-avatar w-14 h-14 rounded-lg border-2 border-amber-400 shadow-lg shrink-0"></div>
+          <div>
+            <div class="text-xl sm:text-2xl font-black italic tracking-wide chrome-title leading-tight">¡CAMPEÓN RALLY 80s!</div>
+            <div id="vic-subtitle" class="text-xs text-slate-200">Has derrotado a EL ADVERSARIO y conquistado el 1.º puesto.</div>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs bg-black/25">
+        <p class="text-slate-300 leading-relaxed">
+          Arrancaste último en la tabla con un hierro de barrio y has llegado a la cima de <strong class="text-amber-300">RALLY 80s: CHAPA Y PLOMO</strong>. La leyenda del asfalto y la grava ya tiene nuevo rey.
+        </p>
+        <div class="grid grid-cols-3 gap-2 font-mono text-center">
+          <div class="led-box rounded-lg p-2.5">
+            <div class="text-[10px] text-slate-400 uppercase">Puntos</div>
+            <div id="vic-pts" class="text-lg font-black text-amber-400">100</div>
+          </div>
+          <div class="led-box rounded-lg p-2.5">
+            <div class="text-[10px] text-slate-400 uppercase">Jornadas</div>
+            <div id="vic-rounds" class="text-lg font-black text-slate-100">15</div>
+          </div>
+          <div class="led-box rounded-lg p-2.5">
+            <div class="text-[10px] text-slate-400 uppercase">Victorias</div>
+            <div id="vic-wins" class="text-lg font-black text-emerald-400">10</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-vic-ranking" class="btn py-2.5 text-xs">🏆 Ver Ranking Final</button>
+          <button id="btn-vic-newgame" class="btn btn-danger py-2.5 text-xs">🔥 Nuevo Campeonato</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded Photorealistic Car Photos & 16-Portrait Grid -->
+
+  <script src="./src/assets.js"></script>
+  <script src="./src/game.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

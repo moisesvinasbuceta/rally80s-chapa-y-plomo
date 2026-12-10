@@ -1,0 +1,21 @@
+{
+  "name": "RALLY 80s: CHAPA Y PLOMO",
+  "short_name": "Rally 80s",
+  "description": "Juego arcade 2.5D de rally y combate vehicular años 80 con 7 coches clásicos, 12 circuitos y campeonato de 16 pilotos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b0f",
+  "theme_color": "#090b0f",
+  "lang": "es",
+  "categories": ["games", "racing", "action"],
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
