@@ -176,14 +176,131 @@
       justify-content: center;
       font-weight: 900;
       touch-action: none;
-      border: 2.5px solid #94a3b8;
+      opacity: 0.86;
+      border: 2px solid rgba(203, 213, 225, 0.72);
       box-shadow:
         inset 0 2px 4px rgba(255, 255, 255, 0.35),
         inset 0 -3px 6px rgba(0, 0, 0, 0.65),
-        0 8px 22px rgba(0, 0, 0, 0.65);
-      transition: transform 70ms ease;
+        0 6px 18px rgba(0, 0, 0, 0.62);
+      transition: transform 60ms ease, filter 80ms ease, opacity 80ms ease;
     }
-    .action-orb.pressed { transform: scale(0.91); filter: brightness(1.2); }
+    .action-orb.pressed {
+      transform: scale(0.92);
+      filter: brightness(1.22);
+      opacity: 1;
+      border-color: #fde68a;
+    }
+    /* Handheld Left Steering Pad (◀ ▶ slideable rail) */
+    .touch-left-dock {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      touch-action: none;
+    }
+    .touch-right-dock {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      touch-action: none;
+    }
+    .steer-pad {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(15, 19, 26, 0.52);
+      border: 1.5px solid rgba(100, 116, 139, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      touch-action: none;
+    }
+    .steer-btn {
+      width: 78px;
+      height: 70px;
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #e2e8f0;
+      background: linear-gradient(180deg, rgba(59, 68, 84, 0.88) 0%, rgba(27, 32, 41, 0.92) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.55);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.72);
+      transition: transform 55ms ease, background 70ms ease, border-color 70ms ease;
+      pointer-events: none;
+    }
+    .steer-btn.pressed {
+      transform: scale(0.94);
+      color: #111318;
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 55%, #b45309 100%);
+      border-color: #fef08a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+    }
+    /* Rally Pedals (GAS / BRAKE) */
+    .pedal-btn {
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      touch-action: none;
+      opacity: 0.88;
+      border: 2px solid rgba(148, 163, 184, 0.65);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.28),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.7),
+        0 6px 18px rgba(0, 0, 0, 0.6);
+      transition: transform 60ms ease, filter 80ms ease, opacity 80ms ease;
+    }
+    .pedal-gas {
+      width: 76px;
+      height: 68px;
+      color: #ecfdf5;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 3px, transparent 3px, transparent 8px),
+        linear-gradient(180deg, #10b981 0%, #059669 52%, #065f46 100%);
+      border-color: rgba(110, 231, 183, 0.8);
+    }
+    .pedal-gas.auto-on {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.3);
+    }
+    .pedal-brake {
+      width: 60px;
+      height: 54px;
+      color: #fee2e2;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 3px, transparent 3px, transparent 8px),
+        linear-gradient(180deg, #475569 0%, #1e293b 55%, #0f172a 100%);
+      border-color: rgba(248, 113, 113, 0.72);
+    }
+    .pedal-btn.pressed {
+      transform: scale(0.93);
+      filter: brightness(1.25);
+      opacity: 1;
+      border-color: #fef08a;
+    }
+    /* Show rotate suggestion only in narrow portrait viewports */
+    #portrait-tip { display: none; }
+    @media (orientation: portrait) and (max-width: 767px) {
+      #portrait-tip.active { display: flex; }
+      .steer-btn { width: 64px; height: 62px; }
+      .pedal-gas { width: 66px; height: 60px; }
+      .pedal-brake { width: 52px; height: 48px; }
+    }
+    /* Compact HUD topbar & controls for mobile landscape screens */
+    @media (max-height: 460px) {
+      .hud-topbar { top: 6px !important; }
+      .touch-left-dock { bottom: max(10px, env(safe-area-inset-bottom)); }
+      .touch-right-dock { bottom: max(10px, env(safe-area-inset-bottom)); }
+      .steer-btn { width: 74px; height: 64px; }
+      .pedal-gas { width: 72px; height: 62px; }
+      .pedal-brake { width: 56px; height: 50px; }
+    }
     .portrait-avatar {
       background-repeat: no-repeat;
       background-size: 400% 400%;

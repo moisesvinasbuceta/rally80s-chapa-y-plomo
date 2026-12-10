@@ -302,6 +302,7 @@
         selectedTier: 1,
         selectedTrack: 'poligono',
         autoGas: false,
+        touchMode: 'buttons',
         classicBlood: false,
         musicOn: true,
         champion: false,
@@ -1797,7 +1798,34 @@
     let cam = { x: 0, y: 0, zoom: 1.0, shake: 0 }, killFeedTimer = 0;
     const keys = { up: false, down: false, left: false, right: false, fire: false, nitro: false };
     const touchStick = { active: false, id: null, ox: 0, oy: 0, cx: 0, cy: 0, mag: 0, angle: 0 };
-    const touchBtns = { fire: false, nitro: false };
+    const touchBtns = { gas: false, brake: false, fire: false, nitro: false, steer: 0, steerId: null };
+
+    function resetTouchInputs() {
+      touchStick.active = false; touchStick.id = null; touchStick.mag = 0;
+      touchBtns.gas = false; touchBtns.brake = false; touchBtns.fire = false; touchBtns.nitro = false;
+      touchBtns.steer = 0; touchBtns.steerId = null;
+      for (const id of ['steer-left-btn', 'steer-right-btn', 'btn-gas', 'btn-brake', 'btn-fire', 'btn-nitro', 'btn-mine']) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('pressed');
+      }
+    }
+
+    function syncTouchControlsUI() {
+      const isButtons = (save.touchMode || 'buttons') === 'buttons';
+      const steerPad = document.getElementById('touch-steer-pad');
+      const stickHint = document.getElementById('stick-hint');
+      if (steerPad) steerPad.classList.toggle('hidden', !isButtons);
+      if (stickHint) {
+        stickHint.classList.toggle('hidden', isButtons);
+        if (!isButtons) stickHint.style.opacity = '1';
+      }
+      const gasBtn = document.getElementById('btn-gas');
+      const gasLbl = document.getElementById('btn-gas-label');
+      if (gasBtn && gasLbl) {
+        gasBtn.classList.toggle('auto-on', !!save.autoGas);
+        gasLbl.textContent = save.autoGas ? 'AUTO' : 'GAS';
+      }
+    }
 
     function triggerKillFeed(msg) {
       document.getElementById('kill-feed-txt').textContent = msg;
@@ -1899,6 +1927,8 @@
       document.getElementById('results-modal').classList.add('hidden');
       document.getElementById('victory-modal').classList.add('hidden');
       document.getElementById('race-hud').classList.remove('hidden');
+      resetTouchInputs();
+      syncTouchControlsUI();
 
       activeTrack = buildRaceTrack(TRACKS[save.selectedTrack]);
       bullets = []; mines = []; particles = [];
@@ -2049,7 +2079,7 @@
         countdown -= dt;
         const pl = racers.find(r => r.isPlayer);
         if (pl) {
-          const revGas = keys.up || (touchStick.active && touchStick.mag > 0.25);
+          const revGas = keys.up || touchBtns.gas || touchBtns.nitro || (touchStick.active && touchStick.mag > 0.25);
           sfx.setEngine(revGas ? 0.14 : 0, pl.spec.id, true, { gas: revGas, nitro: false, slip: 0, surface: 'asphalt', dt });
         }
         const el = document.getElementById('countdown-txt');
@@ -2109,15 +2139,25 @@
 
         let gas = false, brake = false, steerCmd = 0, wantFire = false, wantNitro = false;
         if (r.isPlayer && !r.finished) {
-          if (touchStick.active && touchStick.mag > 0.14) {
+          const kbSteer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+          if (touchBtns.steer !== 0) {
+            steerCmd = touchBtns.steer;
+          } else if (touchStick.active && touchStick.mag > 0.14) {
             const diff = wrapAngle(touchStick.angle - r.angle);
             steerCmd = Math.max(-1, Math.min(1, diff * 2.2));
-            gas = save.autoGas || touchStick.mag > 0.25;
           } else {
-            steerCmd = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            gas = keys.up || save.autoGas;
-            brake = keys.down;
+            steerCmd = kbSteer;
           }
+          brake = keys.down || touchBtns.brake;
+          // Ergonomic handheld rule: GAS pedal, NITRO, or FIRE (unless braking) all keep throttle on!
+          gas = !brake && (
+            keys.up ||
+            save.autoGas ||
+            touchBtns.gas ||
+            touchBtns.nitro ||
+            touchBtns.fire ||
+            (touchStick.active && touchStick.mag > 0.25)
+          );
           wantFire = keys.fire || touchBtns.fire;
           wantNitro = keys.nitro || touchBtns.nitro;
         } else {
@@ -2856,7 +2896,8 @@
       const w = window.innerWidth, h = window.innerHeight;
       cam.x += (player.x + player.vx * 0.28 - cam.x) * Math.min(1, dt * 6);
       cam.y += (player.y + player.vy * 0.28 - cam.y) * Math.min(1, dt * 6);
-      const targetZoom = activeTrack.def.tier === 3 ? (w < 640 ? 0.74 : 0.96) : (w < 640 ? 0.85 : 1.12);
+      const isMobileView = Math.min(w, h) < 540;
+      const targetZoom = activeTrack.def.tier === 3 ? (isMobileView ? 0.68 : 0.96) : (isMobileView ? 0.78 : 1.10);
       cam.zoom += (targetZoom - cam.zoom) * Math.min(1, dt * 4);
       cam.shake *= Math.pow(0.004, dt);
 
@@ -3309,10 +3350,13 @@
       ammoBar.style.width = `${ammoPct}%`;
       ammoBar.style.backgroundColor = ammoPct > 25 ? '#facc15' : '#ef4444';
       document.getElementById('btn-fire-ammo').textContent = player.ammo;
-      document.getElementById('btn-fire').style.opacity = player.ammo > 0 ? '1' : '0.45';
+      document.getElementById('btn-fire').style.opacity = player.ammo > 0 ? '' : '0.4';
 
       document.getElementById('hud-nitro-bar').style.width = `${Math.round(player.nitro)}%`;
+      document.getElementById('btn-nitro').style.opacity = player.nitro > 4 ? '' : '0.45';
       document.getElementById('hud-mines-txt').textContent = `💣${player.minesLeft}`;
+      document.getElementById('btn-mine-count').textContent = player.minesLeft;
+      document.getElementById('btn-mine').style.opacity = player.minesLeft > 0 ? '' : '0.38';
     }
 
     // =========================================================================
@@ -3819,6 +3863,11 @@
         <span>🔫 ${effDmg} (${effAmmo}b)</span>
       `;
 
+      const tmBtn = document.getElementById('btn-touchmode-toggle');
+      const isButtonsMode = (save.touchMode || 'buttons') === 'buttons';
+      tmBtn.textContent = isButtonsMode ? '🎮 Botones ◀▶' : '🕹️ Joystick 360°';
+      tmBtn.classList.toggle('btn-primary', isButtonsMode);
+
       const agBtn = document.getElementById('btn-autogas-toggle');
       agBtn.textContent = save.autoGas ? 'Auto-Gas: ON' : 'Auto-Gas: OFF';
       agBtn.classList.toggle('btn-primary', save.autoGas);
@@ -3982,6 +4031,7 @@
       sfx.unlock();
       if (screenMode === 'intro') { if (introT > 6.5) openGarage(); return; }
       if (screenMode !== 'race') return;
+      if ((save.touchMode || 'buttons') !== 'joystick') return;
       if (e.clientX < window.innerWidth * 0.62 && !touchStick.active) {
         touchStick.active = true; touchStick.id = e.pointerId;
         touchStick.ox = e.clientX; touchStick.oy = e.clientY;
@@ -4002,12 +4052,63 @@
     canvas.addEventListener('pointerup', relStick);
     canvas.addEventListener('pointercancel', relStick);
 
+    // Slideable ◀ ▶ Steering Rail (left thumb can tap or slide continuously between left & right!)
+    const steerRail = document.getElementById('steer-rail');
+    const steerLeftBtn = document.getElementById('steer-left-btn');
+    const steerRightBtn = document.getElementById('steer-right-btn');
+    function updateSteerFromX(clientX) {
+      const rect = steerRail.getBoundingClientRect();
+      const mid = rect.left + rect.width * 0.5;
+      const dir = clientX < mid ? -1 : 1;
+      touchBtns.steer = dir;
+      steerLeftBtn.classList.toggle('pressed', dir < 0);
+      steerRightBtn.classList.toggle('pressed', dir > 0);
+    }
+    steerRail.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); sfx.unlock();
+      touchBtns.steerId = e.pointerId;
+      try { steerRail.setPointerCapture(e.pointerId); } catch (_) {}
+      updateSteerFromX(e.clientX);
+    });
+    steerRail.addEventListener('pointermove', (e) => {
+      if (touchBtns.steerId !== e.pointerId) return;
+      e.preventDefault();
+      updateSteerFromX(e.clientX);
+    });
+    const relSteer = (e) => {
+      if (touchBtns.steerId !== e.pointerId) return;
+      touchBtns.steerId = null;
+      touchBtns.steer = 0;
+      steerLeftBtn.classList.remove('pressed');
+      steerRightBtn.classList.remove('pressed');
+    };
+    steerRail.addEventListener('pointerup', relSteer);
+    steerRail.addEventListener('pointercancel', relSteer);
+    steerRail.addEventListener('lostpointercapture', relSteer);
+
+    // Pointer-captured multitouch hold buttons (finger wiggle never accidentally releases!)
     function bindOrb(id, onDown, onUp) {
       const el = document.getElementById(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); sfx.unlock(); el.classList.add('pressed'); onDown(); });
-      const up = (e) => { e.preventDefault(); el.classList.remove('pressed'); if (onUp) onUp(); };
-      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+      let activeId = null;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation(); sfx.unlock();
+        activeId = e.pointerId;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        el.classList.add('pressed');
+        onDown();
+      });
+      const up = (e) => {
+        if (activeId !== null && e.pointerId !== activeId) return;
+        activeId = null;
+        el.classList.remove('pressed');
+        if (onUp) onUp();
+      };
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
     }
+    bindOrb('btn-gas', () => { touchBtns.gas = true; }, () => { touchBtns.gas = false; });
+    bindOrb('btn-brake', () => { touchBtns.brake = true; }, () => { touchBtns.brake = false; });
     bindOrb('btn-fire', () => { touchBtns.fire = true; }, () => { touchBtns.fire = false; });
     bindOrb('btn-nitro', () => { touchBtns.nitro = true; }, () => { touchBtns.nitro = false; });
     bindOrb('btn-mine', () => { const pl = racers.find(r => r.isPlayer); if (pl) dropMine(pl); });
@@ -4046,6 +4147,7 @@
       else if (lobbyState.playerTier !== null) launchFromRaceLobby();
     });
     document.getElementById('btn-to-garage').addEventListener('click', () => {
+      resetTouchInputs();
       // Persist any damage already taken before abandoning so quitting cannot dodge repair costs
       const pl = racers.find(r => r.isPlayer);
       if (pl && raceState === 'racing') {
@@ -4071,8 +4173,17 @@
       document.getElementById('victory-modal').classList.add('hidden');
       openGarage();
     });
-    document.getElementById('btn-autogas-toggle').addEventListener('click', () => { save.autoGas = !save.autoGas; persistSave(); renderGarageUI(); });
+    document.getElementById('btn-touchmode-toggle').addEventListener('click', () => {
+      save.touchMode = (save.touchMode || 'buttons') === 'buttons' ? 'joystick' : 'buttons';
+      persistSave(); renderGarageUI(); syncTouchControlsUI();
+    });
+    document.getElementById('btn-autogas-toggle').addEventListener('click', () => {
+      save.autoGas = !save.autoGas; persistSave(); renderGarageUI(); syncTouchControlsUI();
+    });
     document.getElementById('btn-blood-toggle').addEventListener('click', () => { save.classicBlood = !save.classicBlood; persistSave(); renderGarageUI(); });
+    document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
+      document.getElementById('portrait-tip').classList.remove('active');
+    });
     document.getElementById('btn-reset-career').addEventListener('click', () => { save = defaultSave(); persistSave(); renderGarageUI(); });
     document.getElementById('btn-replay-pts').addEventListener('click', () => { switchResultsTab('ranking'); playResultsPointsAnim(); });
     document.querySelectorAll('[data-restab]').forEach(btn => {
