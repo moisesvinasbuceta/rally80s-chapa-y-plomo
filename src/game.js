@@ -2,61 +2,63 @@
     // =========================================================================
     // 1. CARS, 3 CHAMPIONSHIP TIERS & 16 CHARACTER ROSTER WITH PORTRAITS
     // =========================================================================
+    const T = (k, vars) => (window.I18N ? window.I18N.t(k, vars) : k);
+
     const CAR_CATALOG = [
       {
-        id: 'seat127', name: 'SEAT 127', year: 1972, price: 0, tiers: [1],
-        tagline: 'Tu primer hierro. Ideal en Nivel 1, pero sin opciones ante coches mayores.',
+        id: 'seat127', name: 'Ibérico 127', year: 1972, price: 0, tiers: [1],
+        tagline: 'Your first beater. Great in Tier 1, outclassed by heavier iron.',
         color: '#e6b800', roof: '#f4d35e', stripe: '#1e293b', bumper: '#d1d5db',
         length: 34, width: 17, speed: 255, accel: 250, grip: 4.5, gravelBonus: 1.0, armor: 90, weaponDmg: 9, pitch: 74,
       },
       {
-        id: 'r4', name: 'Renault 4 (4L)', year: 1976, price: 1800, tiers: [1],
-        tagline: 'Indestructible en tierra de Nivel 1. Suspensión eterna y gran aguante.',
+        id: 'r4', name: 'CuatroLatas 4L', year: 1976, price: 1800, tiers: [1],
+        tagline: 'Unbreakable on Tier 1 gravel. Soft suspension and rugged chassis.',
         color: '#e2e8f0', roof: '#f8fafc', stripe: '#dc2626', bumper: '#94a3b8',
         length: 36, width: 17, speed: 272, accel: 270, grip: 4.9, gravelBonus: 1.25, armor: 118, weaponDmg: 10, pitch: 66,
       },
       {
-        id: 'fiesta', name: 'Ford Fiesta XR2', year: 1983, price: 3600, tiers: [1, 2],
-        tagline: 'El rey de Nivel 1 y puente hacia Nivel 2 con mejoras a tope.',
+        id: 'fiesta', name: 'Brisa XR2', year: 1983, price: 3600, tiers: [1, 2],
+        tagline: 'King of Tier 1 and your upgraded bridge into Tier 2.',
         color: '#dc2626', roof: '#ef4444', stripe: '#111827', bumper: '#1f2937',
         length: 36, width: 18, speed: 328, accel: 335, grip: 5.7, gravelBonus: 1.05, armor: 120, weaponDmg: 12, pitch: 78,
       },
       {
-        id: 'taunus', name: 'Ford Taunus 2.0', year: 1979, price: 6200, tiers: [2],
-        tagline: 'Tanque de Nivel 2. Mucho motor y chapa dura para sacar rivales de pista.',
+        id: 'taunus', name: 'Tauro 2.0', year: 1979, price: 6200, tiers: [2],
+        tagline: 'Tier 2 brawler. Heavy steel built to ram rivals off the road.',
         color: '#0f766e', roof: '#14b8a6', stripe: '#f8fafc', bumper: '#cbd5e1',
         length: 42, width: 19, speed: 398, accel: 395, grip: 5.6, gravelBonus: 1.0, armor: 195, weaponDmg: 16, pitch: 54,
       },
       {
-        id: 'audi80', name: 'Audi 80 Quattro', year: 1984, price: 10000, tiers: [2, 3],
-        tagline: 'Tracción total imparable en Nivel 2 y listo para dar guerra en Nivel 3.',
+        id: 'audi80', name: 'Berlina 80 Turbo', year: 1984, price: 10000, tiers: [2, 3],
+        tagline: 'AWD grip monster in Tier 2 and a feisty contender in Tier 3.',
         color: '#1d4ed8', roof: '#3b82f6', stripe: '#e2e8f0', bumper: '#1e293b',
         length: 41, width: 19, speed: 448, accel: 455, grip: 7.1, gravelBonus: 1.30, armor: 185, weaponDmg: 19, pitch: 62,
       },
       {
-        id: 'porsche911', name: 'Porsche 911 Turbo', year: 1981, price: 16000, tiers: [3],
-        tagline: 'Alerón whale-tail y patada brutal de Nivel 3. Derrapes de infarto.',
+        id: 'porsche911', name: 'Carrera 86 RS', year: 1981, price: 16000, tiers: [3],
+        tagline: 'Whale-tail turbo punch for Tier 3. Razor-sharp drifts.',
         color: '#ea580c', roof: '#f97316', stripe: '#111827', bumper: '#111827',
         length: 40, width: 20, speed: 525, accel: 565, grip: 7.5, gravelBonus: 1.05, armor: 185, weaponDmg: 24, pitch: 84,
       },
       {
-        id: 'testarossa', name: 'Ferrari Testarossa', year: 1984, price: 24500, tiers: [3],
-        tagline: 'La joya definitiva de los 80. 12 cilindros y rey absoluto de Nivel 3.',
+        id: 'testarossa', name: 'Rossa V12', year: 1984, price: 24500, tiers: [3],
+        tagline: 'Ultimate 1980s icon. Flat-12 power and undisputed Tier 3 king.',
         color: '#b91c1c', roof: '#dc2626', stripe: '#facc15', bumper: '#991b1b',
         length: 43, width: 22, speed: 575, accel: 625, grip: 8.2, gravelBonus: 0.96, armor: 210, weaponDmg: 28, pitch: 96,
       },
     ];
 
     // Exact 3-tier championship structure:
-    // Tier 1 (Slowest 3): SEAT 127, Renault 4, Ford Fiesta XR2 -> +3 / +2 / +1 pts
-    // Tier 2 (Fastest of slow + 2 medium): Ford Fiesta XR2, Ford Taunus, Audi 80 -> +7 / +5 / +3 pts
-    // Tier 3 (Fastest of medium + fastest 2): Audi 80, Porsche 911, Ferrari Testarossa -> +10 / +7 / +5 pts
+    // Tier 1 (Slowest 3): Ibérico 127, CuatroLatas 4L, Brisa XR2 -> +3 / +2 / +1 pts
+    // Tier 2 (Fastest of slow + 2 medium): Brisa XR2, Tauro 2.0, Berlina 80 Turbo -> +7 / +5 / +3 pts
+    // Tier 3 (Fastest of medium + fastest 2): Berlina 80 Turbo, Carrera 86 RS, Rossa V12 -> +10 / +7 / +5 pts
     // KO Total bonus is strictly capped at 50% of the track's 1st-place prize.
     const TIER_DEFS = {
       1: {
         tier: 1,
-        name: 'Nivel 1 · Popular',
-        short: 'N1',
+        name: 'Tier 1 · Street',
+        short: 'T1',
         badgeColor: 'bg-amber-700/80 text-amber-100',
         cars: ['seat127', 'r4', 'fiesta'],
         points: [3, 2, 1, 0],
@@ -64,12 +66,12 @@
         killBounty: 250,
         cashPickup: 150,
         prizeRange: '750–1.050',
-        desc: '127 · Renault 4 · Fiesta XR2',
+        desc: 'Ibérico 127 · CuatroLatas 4L · Brisa XR2',
       },
       2: {
         tier: 2,
-        name: 'Nivel 2 · Turismos',
-        short: 'N2',
+        name: 'Tier 2 · Touring',
+        short: 'T2',
         badgeColor: 'bg-slate-500/85 text-white',
         cars: ['fiesta', 'taunus', 'audi80'],
         points: [7, 5, 3, 0],
@@ -77,12 +79,12 @@
         killBounty: 450,
         cashPickup: 300,
         prizeRange: '1.700–2.300',
-        desc: 'Fiesta XR2 · Taunus · Audi 80',
+        desc: 'Brisa XR2 · Tauro 2.0 · Berlina 80 Turbo',
       },
       3: {
         tier: 3,
-        name: 'Nivel 3 · Superdeportivos',
-        short: 'N3',
+        name: 'Tier 3 · Supercars',
+        short: 'T3',
         badgeColor: 'bg-amber-500 text-black',
         cars: ['audi80', 'porsche911', 'testarossa'],
         points: [10, 7, 5, 0],
@@ -90,7 +92,7 @@
         killBounty: 750,
         cashPickup: 450,
         prizeRange: '3.400–4.600',
-        desc: 'Audi 80 · Porsche 911 · Testarossa',
+        desc: 'Berlina 80 Turbo · Carrera 86 RS · Rossa V12',
       },
     };
 
@@ -362,9 +364,27 @@
       renderGarageUI();
     }
 
+    function repairCurrentCarFreeAd() {
+      const info = getRepairInfo(save.currentCar);
+      if (info.dmgPct <= 0) return;
+      sfx.unlock();
+      if (window.Platform) {
+        window.Platform.showRewardedAd({
+          label: T('adRepairLabel'),
+          onReward: () => {
+            save.carHpRatio[save.currentCar] = 1.0;
+            sfx.pickup();
+            window.Platform.happytime();
+            persistSave();
+            renderGarageUI();
+          },
+        });
+      }
+    }
+
     function loadSave() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = window.Platform ? window.Platform.loadData(SAVE_KEY) : localStorage.getItem(SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.drivers) && parsed.drivers.length === 16) {
@@ -372,10 +392,17 @@
           }
         }
       } catch (_) {}
+      if (window.Platform && window.Platform.COMMERCIAL_SAFE) {
+        save.classicBlood = false;
+      }
       ensureValidTierForCar();
     }
     function persistSave() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+      try {
+        const serialized = JSON.stringify(save);
+        if (window.Platform) window.Platform.saveData(SAVE_KEY, serialized);
+        else localStorage.setItem(SAVE_KEY, serialized);
+      } catch (_) {}
     }
     function ensureValidTierForCar() {
       // Any car can enter any tier/track (though under-tiered cars have no realistic chance against higher displacement)
@@ -1002,6 +1029,19 @@
       }
     }
     const music = new MusicEngine();
+    if (window.Platform) {
+      window.Platform.init({
+        setAdMuted(muted) {
+          const contexts = new Set([sfx.ctx, music.ctx].filter(Boolean));
+          contexts.forEach((c) => {
+            try {
+              if (muted && c.state === 'running') c.suspend();
+              else if (!muted && c.state === 'suspended') c.resume();
+            } catch (_) {}
+          });
+        },
+      });
+    }
 
     // =========================================================================
     // 5. CANVAS & 2.5D CAR RENDERER
@@ -1316,6 +1356,7 @@
 
     function startIntro() {
       stopRaceLobbyTimers();
+      if (window.Platform) window.Platform.gameplayStop();
       screenMode = 'intro';
       music.setTrack('intro');
       introT = 0; introParts = []; introBullets = []; introShotTimer = 0; introBoomDone = false;
@@ -1357,16 +1398,16 @@
       let seatAng = Math.atan2(fiestaY - seatY, fiestaX - seatX) * 0.35;
 
       let firing = false;
-      if (introT < 2.2) cap.textContent = '«Madrugada en la Nacional IV. Un Ford Fiesta XR2 cree que se escapa…»';
+      if (introT < 2.2) cap.textContent = T('introCap1');
       else if (introT < 5.0) {
-        cap.textContent = '«…pero el SEAT 127 lleva premio bajo el capó.»';
+        cap.textContent = T('introCap2');
         firing = true; introShotTimer += dt;
         if (introShotTimer > 0.11) {
           introShotTimer = 0; sfx.shot();
           introBullets.push({ x: seatX + 26, y: seatY - 3, vx: 620, vy: (fiestaY - seatY) * 1.4 });
         }
       } else if (introT < 6.5) {
-        cap.textContent = '«¡FUEGO A DISCRECIÓN! Sin reglas. Solo puntos, pesetas y chapa.»';
+        cap.textContent = T('introCap3');
         const spinT = introT - 5.0;
         fiestaX += spinT * 55; fiestaY -= spinT * 38; fiestaAng += spinT * 5.5; seatX += spinT * 120;
         if (!introBoomDone) {
@@ -1921,6 +1962,7 @@
       }
 
       screenMode = 'race';
+      if (window.Platform) window.Platform.gameplayStart();
       document.getElementById('intro-overlay').classList.add('hidden');
       document.getElementById('garage-screen').classList.add('hidden');
       document.getElementById('race-select-screen').classList.add('hidden');
@@ -1938,7 +1980,7 @@
       spawnTracksideLife();
 
       const tierDef = TIER_DEFS[save.selectedTier];
-      document.getElementById('hud-tier-tag').textContent = `${tierDef.short}`;
+      document.getElementById('hud-tier-tag').textContent = window.I18N ? window.I18N.tierShort(save.selectedTier) : tierDef.short;
 
       const playerDriver = save.drivers.find(d => d.isPlayer);
       const playerSpec = getCarSpec(save.currentCar);
@@ -2626,10 +2668,17 @@
     // =========================================================================
     // 9. BACKGROUND TIER SIMULATION + ANIMATED CHAMPIONSHIP SUMMARY TABLE!
     // =========================================================================
+    let lastRaceRewardCash = 0;
+    let lastRaceDoubled = false;
+
     function finishRaceAndSimulateLeague(playerDestroyed = false, koVictory = false) {
       if (raceState === 'finished') return;
       raceState = 'finished';
       sfx.setEngine(0, 60, false);
+      if (window.Platform) {
+        window.Platform.gameplayStop();
+        window.Platform.recordRaceFinished();
+      }
 
       // Persist player's ending chassis damage into Garage (0% if destroyed!)
       const playerRacer = racers.find(r => r.isPlayer);
@@ -2679,10 +2728,9 @@
         const bgDrivers = pickDriversForTier(tNum, 4, usedIds);
         bgDrivers.forEach(d => usedIds.add(d.id));
 
-        // Statistical performance formula: car top speed + driver skill + luck variance!
         const scored = bgDrivers.map(d => {
           const sp = getCarSpec(d.carId);
-          const luck = (Math.random() + Math.random() - 1) * 85; // bell-ish luck curve
+          const luck = (Math.random() + Math.random() - 1) * 85;
           const perf = sp.speed * 0.72 + d.skill * 110 + luck;
           return { driver: d, perf };
         }).sort((a, b) => b.perf - a.perf);
@@ -2708,6 +2756,8 @@
       const koBonus = koVictory ? Math.round(basePrize * 0.50) : 0;
       const totalMoney = prize + koBonus + runCash;
       save.cash += totalMoney;
+      lastRaceRewardCash = totalMoney;
+      lastRaceDoubled = false;
       const completedRound = save.round;
       save.round++;
 
@@ -2715,63 +2765,84 @@
       const newStandings = getSortedStandings();
       const playerIsChampion = !!(newStandings[0] && newStandings[0].isPlayer);
       if (playerIsChampion) save.champion = true;
+      if (window.Platform && (playerIsChampion || playerPos === 1 || koVictory)) {
+        window.Platform.happytime();
+      }
       persistSave();
 
       // 4. Populate Post-Race Modal (Ranking General front-and-center!)
-      const repAfter = getRepairInfo(save.currentCar);
+      const cur = T('currency');
+      const pTierLabel = window.I18N ? window.I18N.tierName(playerTier) : pTierDef.name;
       document.getElementById('res-title').textContent = playerIsChampion
-        ? '👑 ¡#1 ABSOLUTO! ¡CAMPEÓN!'
+        ? `👑 ${T('vicTitle')}`
         : playerDestroyed
-        ? '💥 ¡ELIMINADO! (DNF · 0 pts)'
+        ? T('resKoTitle')
         : koVictory
-        ? `💀 ¡KO TOTAL! (+${playerPtsWon} pts)`
-        : `${playerPos === 1 ? '🏆 ¡VICTORIA!' : `🏁 ${playerPos}.º PUESTO`} ${playerPtsWon > 0 ? `(+${playerPtsWon} pts)` : '(0 pts)'}`;
+        ? T('resExtermTitle', { pts: playerPtsWon })
+        : playerPos === 1
+        ? T('resWinTitle', { pts: playerPtsWon })
+        : T('resPosTitle', { pos: playerPos, pts: playerPtsWon });
       document.getElementById('res-subtitle').textContent =
-        `${pTierDef.name} · ${activeTrack.def.name} · ${getCarSpec(save.currentCar).name}`;
-      document.getElementById('res-total-money').textContent = `+${totalMoney.toLocaleString()} pts`;
-      document.getElementById('res-money-break').textContent = playerDestroyed
-        ? `Siniestro (0 premio) · Bajas/Pista ${runCash.toLocaleString()} · Reparar: ${repAfter.cost.toLocaleString()} pts`
-        : `Premio ${prize.toLocaleString()}${koBonus > 0 ? ` · 💀 KO +${koBonus.toLocaleString()} (50%)` : ''} · Bajas/Pista ${runCash.toLocaleString()} · Chasis ${endHpPct}%`;
-      document.getElementById('res-round-num').textContent = completedRound;
+        `${pTierLabel} · ${activeTrack.def.name} · ${getCarSpec(save.currentCar).name}`;
+      document.getElementById('res-total-money').textContent = `+${totalMoney.toLocaleString()} ${cur}`;
+      const koPart = koBonus > 0 ? T('resBreakKo', { amt: koBonus.toLocaleString() }) : '';
+      document.getElementById('res-money-break').textContent =
+        `${T('resBreak', { prize: prize.toLocaleString(), run: runCash.toLocaleString(), ko: koPart })} · HP ${endHpPct}%`;
+      const rankTabBtn = document.getElementById('res-tab-btn-ranking');
+      rankTabBtn.innerHTML = T('resTabRanking', { round: `<span id="res-round-num">${completedRound}</span>` });
 
       const koBanner = document.getElementById('res-ko-banner');
       if (koBonus > 0) {
         koBanner.classList.remove('hidden');
-        document.getElementById('res-ko-bonus-amt').textContent = `+${koBonus.toLocaleString()} pts`;
+        document.getElementById('res-ko-bonus-amt').textContent = `+${koBonus.toLocaleString()} ${cur}`;
       } else {
         koBanner.classList.add('hidden');
       }
 
+      // Rewarded Ad 2x Payout Bar
+      const doubleBar = document.getElementById('res-double-bar');
+      const doubleBtn = document.getElementById('btn-res-double-ad');
+      const doubleMsg = document.getElementById('res-double-msg');
+      if (totalMoney > 0) {
+        doubleBar.classList.remove('hidden');
+        doubleMsg.textContent = `💰 +${totalMoney.toLocaleString()} ${cur}`;
+        doubleBtn.disabled = false;
+        doubleBtn.classList.remove('opacity-50');
+        doubleBtn.textContent = T('resDoubleBtn', { amt: totalMoney.toLocaleString() });
+      } else {
+        doubleBar.classList.add('hidden');
+      }
+
       const rematchBtn = document.getElementById('btn-res-rematch');
       if (playerIsChampion) {
-        rematchBtn.textContent = '👑 Ver Trofeo Final';
+        rematchBtn.textContent = T('ctaChampion');
       } else if (endHpRatio <= 0.01) {
-        rematchBtn.textContent = '🔧 Ir al Taller (Reparar)';
+        rematchBtn.textContent = T('ctaRepairFirst');
       } else if (endHpPct < 99) {
-        rematchBtn.textContent = `🏁 Siguiente Jornada (${endHpPct}% HP)`;
+        rematchBtn.textContent = `${T('resBtnNext')} (${endHpPct}% HP)`;
       } else {
-        rematchBtn.textContent = `🏁 Siguiente Jornada`;
+        rematchBtn.textContent = T('resBtnNext');
       }
 
       // Render the 3 tier cards (Player race + 2 background simulated races)
       const cardsWrap = document.getElementById('res-round-races');
       cardsWrap.innerHTML = roundCards.map(rc => {
-        const td = TIER_DEFS[rc.tier];
+        const tLabel = window.I18N ? window.I18N.tierName(rc.tier) : TIER_DEFS[rc.tier].name;
         return `
-          <div class="rounded-xl border p-2.5 space-y-1.5 ${rc.isPlayerRace ? 'border-[var(--primary)] bg-[var(--primary)]/10' : 'border-[var(--border)] bg-[var(--secondary)]/25'}">
+          <div class="metal-card rounded-xl p-2.5 space-y-1.5 ${rc.isPlayerRace ? '!border-amber-400' : ''}">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-[11px]">${td.name}</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${rc.isPlayerRace ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)]'}">
-                ${rc.isPlayerRace ? 'TU CARRERA' : 'SIMULADA'}
+              <span class="font-bold text-[11px]">${tLabel}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${rc.isPlayerRace ? 'bg-amber-400 text-black font-bold' : 'bg-black/40 text-slate-300'}">
+                ${rc.isPlayerRace ? T('resYourRace') : T('resSimulated')}
               </span>
             </div>
             <div class="space-y-1">
               ${rc.rows.map(row => `
-                <div class="flex items-center justify-between gap-1.5 text-[11px] ${row.driver.isPlayer ? 'font-bold text-[var(--primary)]' : ''} ${row.ko ? 'opacity-60' : ''}">
+                <div class="flex items-center justify-between gap-1.5 text-[11px] ${row.driver.isPlayer ? 'font-bold text-amber-300' : ''} ${row.ko ? 'opacity-60' : ''}">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="font-mono w-3 opacity-70">${row.ko ? '💀' : row.pos + '.'}</span>
                     <span class="portrait-avatar w-5 h-5 rounded-md border border-white/20" style="${portraitStyle(row.driver.portrait)}"></span>
-                    <span class="truncate">${row.driver.isPlayer ? 'TÚ' : row.driver.name}</span>
+                    <span class="truncate">${row.driver.isPlayer ? T('playerHudName') : row.driver.name}</span>
                   </div>
                   <span class="font-mono font-bold shrink-0 ${row.ko ? 'text-red-400' : row.pts > 0 ? 'text-emerald-400' : 'opacity-40'}">
                     ${row.ko ? 'KO (0)' : row.pts > 0 ? '+' + row.pts : '0'}
@@ -2793,6 +2864,8 @@
         const oldPts = prevPtsMap.get(d.id) || 0;
         const carSp = getCarSpec(d.carId);
         const td = TIER_DEFS[d.tier];
+        const tShort = window.I18N ? window.I18N.tierShort(d.tier) : td.short;
+        const gainShort = gain && window.I18N ? window.I18N.tierShort(gain.tier) : (gain ? TIER_DEFS[gain.tier].short : '');
         const scored = gain && gain.pts > 0;
 
         const rankMove = deltaRank > 0 ? `<span class="text-emerald-400 font-mono text-[10px] font-bold">▲${deltaRank}</span>`
@@ -2813,10 +2886,10 @@
               <div class="portrait-avatar w-8 h-8 rounded-lg border ${d.isPlayer ? 'border-[var(--primary)]' : 'border-white/20'}" style="${portraitStyle(d.portrait)}"></div>
               <div class="min-w-0">
                 <div class="font-bold truncate flex items-center gap-1.5">
-                  <span>${d.name}</span>
-                  <span class="text-[9px] font-mono px-1 py-0.5 rounded ${td.badgeColor}">${td.short}</span>
+                  <span>${d.isPlayer ? T('playerName') : d.name}</span>
+                  <span class="text-[9px] font-mono px-1 py-0.5 rounded ${td.badgeColor}">${tShort}</span>
                 </div>
-                <div class="text-[10px] text-[var(--muted-foreground)] truncate">${carSp.name}${gain ? ` · ${gain.pos}.º en ${TIER_DEFS[gain.tier].short}` : ''}</div>
+                <div class="text-[10px] text-[var(--muted-foreground)] truncate">${carSp.name}${gain ? ` · #${gain.pos} ${gainShort}` : ''}</div>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0 font-mono">
@@ -3387,6 +3460,7 @@
 
     function openGarage() {
       stopRaceLobbyTimers();
+      if (window.Platform) window.Platform.gameplayStop();
       sfx.setEngine(0, 60, false);
       music.setTrack('garage');
       ensureValidTierForCar();
@@ -3411,6 +3485,7 @@
       }
 
       stopRaceLobbyTimers();
+      if (window.Platform) window.Platform.gameplayStop();
       sfx.setEngine(0, 60, false);
       music.setTrack('garage');
       screenMode = 'lobby';
@@ -3421,7 +3496,7 @@
       document.getElementById('victory-modal').classList.add('hidden');
       document.getElementById('race-select-screen').classList.remove('hidden');
 
-      // Pick 1 RANDOM circuit per level (N1, N2, N3) & 4 unique AI candidates per level!
+      // Pick 1 RANDOM circuit per level (T1, T2, T3) & 4 unique AI candidates per level!
       const usedIds = new Set(['player']);
       const tiers = {};
       const fillOrder = [];
@@ -3433,7 +3508,7 @@
         tiers[tNum] = { tier: tNum, track: rndTrack, slots: [], queue: pool };
         for (let k = 0; k < 4; k++) fillOrder.push(tNum);
       }
-      // Shuffle fill order so all 3 grids fill organically in parallel like classic Death Rally '96!
+      // Shuffle fill order so all 3 grids fill organically in parallel!
       for (let i = fillOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [fillOrder[i], fillOrder[j]] = [fillOrder[j], fillOrder[i]];
@@ -3450,7 +3525,7 @@
 
       const curCar = getCarSpec(save.currentCar);
       const rep = getRepairInfo(save.currentCar);
-      document.getElementById('rs-title').textContent = `🏁 JORNADA ${save.round} — ELIGE TU CARRERA`;
+      document.getElementById('rs-title').textContent = T('lobbyTitle', { round: save.round });
       document.getElementById('rs-car-pill').textContent = `${curCar.name} · ${rep.hpPct}% HP`;
       document.getElementById('rs-banner').classList.add('hidden');
       document.getElementById('btn-rs-back').classList.remove('hidden');
@@ -3568,22 +3643,26 @@
       save.round++;
       persistSave();
 
-      document.getElementById('res-title').textContent = '⛔ SIN PLAZA — JORNADA PERDIDA (0 pts)';
-      document.getElementById('res-subtitle').textContent = `Jornada ${completedRound} disputada sin ti · Los 12 pilotos llenaron todas las parrillas`;
-      document.getElementById('res-total-money').textContent = '+0 pts';
-      document.getElementById('res-money-break').textContent = 'No elegiste nivel a tiempo · Los rivales sumaron puntos en el campeonato';
-      document.getElementById('res-round-num').textContent = completedRound;
+      document.getElementById('res-title').textContent = T('resMissedTitle');
+      document.getElementById('res-subtitle').textContent = T('resMissedSub', { round: completedRound });
+      document.getElementById('res-total-money').textContent = `+0 ${T('currency')}`;
+      document.getElementById('res-money-break').textContent = T('resMissedBreak');
+      const rankTabBtn = document.getElementById('res-tab-btn-ranking');
+      rankTabBtn.innerHTML = T('resTabRanking', { round: `<span id="res-round-num">${completedRound}</span>` });
       document.getElementById('res-ko-banner').classList.add('hidden');
-      document.getElementById('btn-res-rematch').textContent = `🏁 Ir a Jornada ${save.round}`;
+      document.getElementById('res-double-bar').classList.add('hidden');
+      lastRaceRewardCash = 0;
+      lastRaceDoubled = true;
+      document.getElementById('btn-res-rematch').textContent = T('resBtnNextRound', { round: save.round });
 
       const cardsWrap = document.getElementById('res-round-races');
       cardsWrap.innerHTML = roundCards.map(rc => {
-        const td = TIER_DEFS[rc.tier];
+        const tLabel = window.I18N ? window.I18N.tierName(rc.tier) : TIER_DEFS[rc.tier].name;
         return `
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/25 p-2.5 space-y-1.5">
+          <div class="metal-card rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-bold text-[11px]">${td.name}</span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--secondary)]">SIMULADA</span>
+              <span class="font-bold text-[11px]">${tLabel}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-slate-300">${T('resSimulated')}</span>
             </div>
             <div class="space-y-1">
               ${rc.rows.map(row => `
@@ -3647,15 +3726,16 @@
       const curCar = getCarSpec(save.currentCar);
       const maxTier = curCar.tiers[curCar.tiers.length - 1];
       const minTier = curCar.tiers[0];
+      document.getElementById('rs-title').textContent = T('lobbyTitle', { round: save.round });
 
       const totalFilled = [1, 2, 3].reduce((acc, t) => acc + lobbyState.tiers[t].slots.length, 0);
       const freeSeats = Math.max(0, 12 - totalFilled);
       const slotsBadge = document.getElementById('rs-slots-badge');
       slotsBadge.textContent = lobbyState.playerTier
-        ? `✓ Inscrito en N${lobbyState.playerTier}`
+        ? T('lobbyJoinedBadge', { tier: lobbyState.playerTier })
         : freeSeats === 0
-        ? '⛔ 0 plazas libres'
-        : `${freeSeats} plazas libres`;
+        ? T('lobbyNoSeatsBadge')
+        : T('lobbyFreeSeatsBadge', { n: freeSeats });
       slotsBadge.className = `text-[11px] font-mono px-2 py-0.5 rounded-full border font-bold ${
         lobbyState.playerTier ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
         : freeSeats <= 3 ? 'bg-red-500/20 text-red-400 border-red-500/50 animate-pulse'
@@ -3667,14 +3747,15 @@
       const bannerBtn = document.getElementById('btn-rs-action');
       if (lobbyState.missed) {
         banner.className = 'mx-3.5 mt-3 rounded-xl border border-red-500/70 bg-red-500/20 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0';
-        bannerTxt.textContent = `⛔ ¡TE HAS QUEDADO SIN SITIO! Todas las parrillas de la Jornada ${save.round} están llenas (4/4).`;
-        bannerBtn.textContent = '📊 Ver Resultados de la Jornada';
+        bannerTxt.textContent = T('lobbyMissedBanner', { round: save.round });
+        bannerBtn.textContent = T('lobbyMissedBtn');
         document.getElementById('btn-rs-back').classList.add('hidden');
       } else if (lobbyState.playerTier !== null) {
         const myCard = lobbyState.tiers[lobbyState.playerTier];
+        const tName = window.I18N ? window.I18N.tierName(lobbyState.playerTier) : TIER_DEFS[lobbyState.playerTier].name;
         banner.className = 'mx-3.5 mt-3 rounded-xl border border-emerald-500/60 bg-emerald-500/15 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0';
-        bannerTxt.textContent = `✅ ¡INSCRITO en ${TIER_DEFS[lobbyState.playerTier].name} — ${myCard.track.name}! Arrancando parrilla...`;
-        bannerBtn.textContent = '🔥 ¡SALIR A PISTA YA!';
+        bannerTxt.textContent = T('lobbyJoinedBanner', { tierName: tName, track: myCard.track.name });
+        bannerBtn.textContent = T('lobbyLaunchBtn');
         document.getElementById('btn-rs-back').classList.add('hidden');
       } else {
         banner.classList.add('hidden');
@@ -3684,6 +3765,8 @@
       wrap.innerHTML = '';
       [1, 2, 3].forEach(tNum => {
         const td = TIER_DEFS[tNum];
+        const tName = window.I18N ? window.I18N.tierName(tNum) : td.name;
+        const tShort = window.I18N ? window.I18N.tierShort(tNum) : td.short;
         const tc = lobbyState.tiers[tNum];
         const tr = tc.track;
         const koHalf = Math.round(tr.basePrize * 0.50);
@@ -3695,10 +3778,10 @@
         const isUnderpowered = !inHomeTier && maxTier < tNum;
         const isOverpowered = !inHomeTier && minTier > tNum;
         const fitBadge = isUnderpowered
-          ? `<span class="text-[10px] font-mono text-red-400">⚠️ Coche inferior</span>`
+          ? `<span class="text-[10px] font-mono text-red-400">${T('lobbyUnderpowered')}</span>`
           : isOverpowered
-          ? `<span class="text-[10px] font-mono text-sky-400">✓ Coche superior</span>`
-          : `<span class="text-[10px] font-mono text-emerald-400">✓ Nivel ideal</span>`;
+          ? `<span class="text-[10px] font-mono text-sky-400">${T('lobbyOverpowered')}</span>`
+          : `<span class="text-[10px] font-mono text-emerald-400">${T('lobbyIdealFit')}</span>`;
 
         const card = document.createElement('div');
         card.className = `metal-card rounded-xl p-3 flex flex-col justify-between gap-2.5 transition-all ${
@@ -3717,7 +3800,7 @@
                 <div class="flex items-center gap-2 min-w-0">
                   <div class="portrait-avatar w-7 h-7 rounded-md border ${d.isPlayer ? 'border-amber-400' : 'border-white/20'}" style="${portraitStyle(d.portrait)}"></div>
                   <div class="min-w-0">
-                    <div class="truncate text-[11px] leading-tight">${d.isPlayer ? '★ TÚ (INSCRITO)' : d.name}</div>
+                    <div class="truncate text-[11px] leading-tight">${d.isPlayer ? T('lobbyYouJoined') : d.name}</div>
                     <div class="truncate text-[10px] opacity-65 font-mono">${sp.name}</div>
                   </div>
                 </div>
@@ -3726,7 +3809,7 @@
           }
           return `
             <div class="flex items-center justify-between gap-2 px-2 py-2 rounded-lg border border-dashed border-[var(--border)]/80 bg-black/15 text-[var(--muted-foreground)]">
-              <span class="text-[11px] italic">${canJoin ? 'Plaza libre — pulsa para entrar' : 'Esperando piloto...'}</span>
+              <span class="text-[11px] italic">${canJoin ? T('lobbyFreeSlotTap') : T('lobbyWaitingSlot')}</span>
               <span class="font-mono text-[10px] opacity-45">${idx + 1}/4</span>
             </div>`;
         }).join('');
@@ -3734,7 +3817,7 @@
         card.innerHTML = `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-black text-xs">${td.name}</span>
+              <span class="font-black text-xs">${tName}</span>
               <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${td.badgeColor}">+${td.points[0]}/+${td.points[1]}/+${td.points[2]}</span>
             </div>
             <!-- Random Circuit for this Tier -->
@@ -3745,16 +3828,16 @@
                 <div class="flex items-center flex-wrap gap-1 text-[10px] font-mono">
                   <span class="text-amber-400 font-bold">🏆 ${tr.basePrize.toLocaleString()}</span>
                   <span class="opacity-70">· 💀 +${koHalf.toLocaleString()}</span>
-                  ${tr.tier === 3 ? '<span class="text-emerald-400">· Ancha</span>' : ''}
+                  ${tr.tier === 3 ? `<span class="text-emerald-400">${T('wideTag')}</span>` : ''}
                 </div>
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[10px] opacity-70">${tr.night ? '🌙 Noche' : '☀️ Día'} · ${tr.badge}</span>
+                  <span class="text-[10px] opacity-70">${tr.night ? T('nightTag') : T('dayTag')} · ${tr.badge}</span>
                 </div>
               </div>
             </div>
             <div class="flex items-center justify-between text-[10px] font-mono px-0.5">
               ${fitBadge}
-              <span class="${isFull ? 'text-red-400 font-bold' : 'text-[var(--muted-foreground)]'}">${tc.slots.length}/4 pilotos</span>
+              <span class="${isFull ? 'text-red-400 font-bold' : 'text-[var(--muted-foreground)]'}">${T('lobbyDriversCount', { n: tc.slots.length })}</span>
             </div>
             <!-- 4 Live Filling Driver Slots -->
             <div class="space-y-1.5">${slotsHtml}</div>
@@ -3765,7 +3848,7 @@
             : canJoin ? (isUnderpowered ? 'btn-danger' : 'btn-primary')
             : 'opacity-45'
           }" ${!canJoin ? 'disabled' : ''}>
-            ${isMine ? '✓ INSCRITO EN ESTA CARRERA' : isFull ? '⛔ PARRILLA COMPLETA (4/4)' : canJoin ? `🏁 PARTICIPAR EN ${td.short}` : 'Cerrada'}
+            ${isMine ? T('lobbyBtnJoined') : isFull ? T('lobbyBtnFull') : canJoin ? T('lobbyBtnJoin', { short: tShort }) : T('lobbyBtnClosed')}
           </button>
         `;
 
@@ -3784,14 +3867,15 @@
       const standings = getSortedStandings();
       const playerRank = standings.findIndex(d => d.isPlayer) + 1;
       const pl = standings[playerRank - 1];
+      const cur = T('currency');
 
       // Header & Player Avatar
       document.getElementById('player-header-avatar').setAttribute('style', portraitStyle(pl.portrait));
       document.getElementById('wallet-amount').textContent = save.cash.toLocaleString();
       document.getElementById('rank-badge').textContent = save.champion ? `👑 #1 · ${pl.points} pts` : `#${playerRank} · ${pl.points} pts`;
       document.getElementById('garage-car-subtitle').textContent = save.champion
-        ? `👑 CAMPEÓN RALLY 80s · ${curCar.name} (${curCar.year})`
-        : `Jornada ${save.round} · ${curCar.name} (${curCar.year})`;
+        ? T('subtitleChamp', { car: curCar.name, year: curCar.year })
+        : T('subtitleRound', { round: save.round, car: curCar.name, year: curCar.year });
 
       // Realistic Hero Garage Photo of Current Car (Switches to BATTLE-DAMAGED photo when HP < 100%!)
       const isDamaged = rep.dmgPct > 0;
@@ -3801,15 +3885,15 @@
       const dmgBadge = document.getElementById('hero-dmg-badge');
       if (isDamaged) {
         dmgBadge.classList.remove('hidden');
-        dmgBadge.textContent = rep.hpPct === 0 ? '💥 SINIESTRO TOTAL (0%)' : `⚠️ DAÑADO · CHASIS AL ${rep.hpPct}%`;
+        dmgBadge.textContent = rep.hpPct === 0 ? T('badgeTotaled') : T('badgeDamaged', { hp: rep.hpPct });
         dmgBadge.className = `absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-white font-mono font-bold text-[10px] tracking-wide shadow ${rep.hpPct === 0 ? 'bg-red-600/95' : 'bg-amber-600/90'}`;
       } else {
         dmgBadge.classList.add('hidden');
       }
       document.getElementById('hero-car-name').textContent = curCar.name;
       document.getElementById('hero-car-year').textContent = curCar.year;
-      document.getElementById('hero-car-tier').textContent = curCar.tiers.map(t => `Nivel ${t}`).join(' / ');
-      document.getElementById('hero-car-tagline').textContent = curCar.tagline;
+      document.getElementById('hero-car-tier').textContent = curCar.tiers.map(t => `${T('levelWord')} ${t}`).join(' / ');
+      document.getElementById('hero-car-tagline').textContent = window.I18N ? window.I18N.carTagline(curCar.id) : curCar.tagline;
 
       const hpPctEl = document.getElementById('hero-hp-pct');
       const hpBarEl = document.getElementById('hero-hp-bar');
@@ -3820,23 +3904,23 @@
 
       const canPayRepair = rep.needsEmergency || save.cash > 0;
       const repairBtnLabel = rep.needsEmergency
-        ? '🔧 Grúa gratis (30%)'
+        ? T('btnTowFree')
         : save.cash >= rep.cost
-        ? `🔧 Reparar · ${rep.cost.toLocaleString()} pts`
+        ? T('btnRepairPay', { cost: rep.cost.toLocaleString() })
         : save.cash > 0
-        ? `🔧 Parcial · ${save.cash.toLocaleString()} pts`
-        : `🔧 Sin saldo (${rep.cost.toLocaleString()} pts)`;
+        ? T('btnRepairPartial', { cost: save.cash.toLocaleString() })
+        : T('btnNoFunds', { cost: rep.cost.toLocaleString() });
 
       if (rep.dmgPct > 0) {
         heroRepBtn.classList.remove('hidden');
         heroRepBtn.disabled = !canPayRepair;
         heroRepBtn.textContent = rep.needsEmergency
-          ? '🔧 Grúa gratis'
+          ? T('btnHeroTow')
           : save.cash >= rep.cost
-          ? `🔧 ${rep.cost.toLocaleString()} pts`
+          ? `🔧 ${rep.cost.toLocaleString()} ${cur}`
           : save.cash > 0
-          ? `🔧 Parcial`
-          : 'Sin saldo';
+          ? T('btnHeroPartial')
+          : T('btnHeroNoFunds');
       } else {
         heroRepBtn.classList.add('hidden');
       }
@@ -3844,13 +3928,13 @@
       // Main CTA in Garage footer -> goes straight to the live 3-tier Race Select screen!
       const startBtn = document.getElementById('btn-start-race');
       if (save.champion) {
-        startBtn.textContent = '👑 CAMPEÓN #1 · VER TROFEO FINAL';
+        startBtn.textContent = T('ctaChampion');
       } else if (rep.hpPct === 0) {
-        startBtn.textContent = '🔧 REPARAR COCHE PARA CORRER';
+        startBtn.textContent = T('ctaRepairFirst');
       } else if (rep.dmgPct > 0) {
-        startBtn.textContent = `🏁 IR A CARRERAS · JORNADA ${save.round} (${rep.hpPct}% HP)`;
+        startBtn.textContent = T('ctaGoRacesDmg', { round: save.round, hp: rep.hpPct });
       } else {
-        startBtn.textContent = `🏁 IR A CARRERAS · JORNADA ${save.round}`;
+        startBtn.textContent = T('ctaGoRaces', { round: save.round });
       }
 
       const effKmh = Math.round(curCar.speed * (1 + (curUp.engine || 0) * 0.07) * 0.45);
@@ -3860,27 +3944,31 @@
       document.getElementById('hero-car-stats').innerHTML = `
         <span>⚡ ${effKmh} km/h</span>
         <span>🛡 ${effHp} HP</span>
-        <span>🔫 ${effDmg} (${effAmmo}b)</span>
+        <span>🔫 ${effDmg} (${effAmmo})</span>
       `;
 
       const tmBtn = document.getElementById('btn-touchmode-toggle');
       const isButtonsMode = (save.touchMode || 'buttons') === 'buttons';
-      tmBtn.textContent = isButtonsMode ? '🎮 Botones ◀▶' : '🕹️ Joystick 360°';
+      tmBtn.textContent = isButtonsMode ? T('btnButtonsMode') : T('btnJoystickMode');
       tmBtn.classList.toggle('btn-primary', isButtonsMode);
 
       const agBtn = document.getElementById('btn-autogas-toggle');
-      agBtn.textContent = save.autoGas ? 'Auto-Gas: ON' : 'Auto-Gas: OFF';
+      agBtn.textContent = save.autoGas ? T('btnAutoGasOn') : T('btnAutoGasOff');
       agBtn.classList.toggle('btn-primary', save.autoGas);
 
       const bloodBtn = document.getElementById('btn-blood-toggle');
-      bloodBtn.textContent = save.classicBlood ? '🩸 Modo Gore: ON' : '🩸 Modo Gore: OFF';
-      bloodBtn.classList.toggle('btn-danger', !!save.classicBlood);
+      if (bloodBtn && !(window.Platform && window.Platform.COMMERCIAL_SAFE)) {
+        bloodBtn.classList.remove('hidden');
+        bloodBtn.textContent = save.classicBlood ? '🩸 Modo Gore: ON' : '🩸 Modo Gore: OFF';
+        bloodBtn.classList.toggle('btn-danger', !!save.classicBlood);
+      }
 
       // Standings Tab (16 Drivers with Portraits!)
       const stList = document.getElementById('garage-standings-list');
       stList.innerHTML = standings.map((d, idx) => {
         const carSp = getCarSpec(d.carId);
         const td = TIER_DEFS[d.tier];
+        const tShort = window.I18N ? window.I18N.tierShort(d.tier) : td.short;
         return `
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${d.isPlayer ? 'border-[var(--primary)] bg-[var(--primary)]/15' : d.id === 'adversario' ? 'border-red-500/40 bg-red-500/5' : 'border-[var(--border)]/60'}">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -3888,10 +3976,10 @@
               <div class="portrait-avatar w-9 h-9 rounded-lg border ${d.isPlayer ? 'border-[var(--primary)]' : 'border-white/20'}" style="${portraitStyle(d.portrait)}"></div>
               <div class="min-w-0">
                 <div class="font-bold truncate flex items-center gap-1.5">
-                  <span>${d.name}</span>
-                  <span class="text-[9px] font-mono px-1 py-0.5 rounded ${td.badgeColor}">${td.short}</span>
+                  <span>${d.isPlayer ? T('playerName') : d.name}</span>
+                  <span class="text-[9px] font-mono px-1 py-0.5 rounded ${td.badgeColor}">${tShort}</span>
                 </div>
-                <div class="text-[11px] text-[var(--muted-foreground)] truncate">${carSp.name} · ${d.wins} vic.</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate">${carSp.name} · ${d.wins} ${T('winsShort')}</div>
               </div>
             </div>
             <div class="font-mono font-black text-sm shrink-0">${d.points} <span class="text-[10px] font-normal opacity-60">pts</span></div>
@@ -3899,7 +3987,7 @@
         `;
       }).join('');
 
-      // Taller: Visual Damaged/Restored Car Photo Card + Per-Car Independent Upgrades List
+      // Taller: Visual Damaged/Restored Car Photo Card + Free Rewarded Ad Repair + Upgrades
       const repairCard = document.getElementById('taller-repair-card');
       const tallerImgSrc = getCarPhoto(curCar.id, rep.dmgPct > 0);
       if (rep.dmgPct > 0) {
@@ -3907,57 +3995,63 @@
         repairCard.innerHTML = `
           <div class="flex items-center gap-3 min-w-0">
             <div class="relative w-28 h-16 rounded-lg overflow-hidden border border-white/15 shrink-0 bg-black">
-              <img src="${tallerImgSrc}" alt="${curCar.name} dañado" class="w-full h-full object-cover" style="${rep.hpPct === 0 ? 'filter:brightness(0.75) contrast(1.18)' : ''}" />
+              <img src="${tallerImgSrc}" alt="${curCar.name}" class="w-full h-full object-cover" style="${rep.hpPct === 0 ? 'filter:brightness(0.75) contrast(1.18)' : ''}" />
               <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-black/80 text-[9px] font-mono font-bold ${rep.hpPct === 0 ? 'text-red-400' : 'text-amber-300'}">${rep.hpPct}% HP</span>
             </div>
             <div class="space-y-0.5 min-w-0">
               <div class="font-bold text-xs ${rep.hpPct === 0 ? 'text-red-400' : 'text-amber-400'}">
-                ${rep.hpPct === 0 ? '💥 Siniestro total — Chasis al 0%' : `🔧 ${curCar.name} dañado (${rep.dmgPct}% avería)`}
+                ${rep.hpPct === 0 ? T('tallerTotaled') : T('tallerDamaged', { car: curCar.name, dmg: rep.dmgPct })}
               </div>
-              <div class="text-[11px] text-[var(--muted-foreground)]">
-                Reparación Nivel ${maxTier}: <strong class="text-[var(--foreground)] font-mono">${rep.cost.toLocaleString()} pts</strong>
+              <div class="text-[11px] text-[var(--muted-foreground)] font-mono">
+                ${T('tallerRepairCost', { tier: maxTier, cost: rep.cost.toLocaleString() })}
               </div>
             </div>
           </div>
-          <button id="btn-taller-repair" class="btn bg-emerald-600 hover:bg-emerald-500 text-white border-none py-2 px-3 shrink-0 w-full sm:w-auto ${!canPayRepair ? 'opacity-50' : ''}" ${!canPayRepair ? 'disabled' : ''}>
-            ${repairBtnLabel}
-          </button>
+          <div class="flex flex-wrap sm:flex-col gap-1.5 w-full sm:w-auto shrink-0">
+            <button id="btn-taller-repair-ad" class="btn btn-primary py-1.5 px-3 text-[11px] flex-1 sm:flex-none">
+              ${T('btnFreeRepairAd')}
+            </button>
+            <button id="btn-taller-repair" class="btn bg-emerald-600 hover:bg-emerald-500 text-white border-none py-1.5 px-3 text-[11px] flex-1 sm:flex-none ${!canPayRepair ? 'opacity-50' : ''}" ${!canPayRepair ? 'disabled' : ''}>
+              ${repairBtnLabel}
+            </button>
+          </div>
         `;
         repairCard.querySelector('#btn-taller-repair').addEventListener('click', repairCurrentCar);
+        repairCard.querySelector('#btn-taller-repair-ad').addEventListener('click', repairCurrentCarFreeAd);
       } else {
         repairCard.className = 'rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-2.5 flex items-center justify-between gap-3';
         repairCard.innerHTML = `
           <div class="flex items-center gap-3">
             <div class="relative w-24 h-14 rounded-lg overflow-hidden border border-emerald-400/30 shrink-0 bg-black">
-              <img src="${tallerImgSrc}" alt="${curCar.name} reparado" class="w-full h-full object-cover" />
+              <img src="${tallerImgSrc}" alt="${curCar.name}" class="w-full h-full object-cover" />
               <span class="absolute bottom-0.5 right-0.5 px-1 py-0.5 rounded bg-black/80 text-[9px] font-mono font-bold text-emerald-400">100%</span>
             </div>
             <div>
-              <div class="font-semibold text-emerald-400">✅ ${curCar.name} impecable (100% chasis)</div>
-              <div class="text-[10px] font-mono opacity-70">Reparación completa N${maxTier}: ${rep.fullCost.toLocaleString()} pts</div>
+              <div class="font-semibold text-emerald-400">${T('tallerClean', { car: curCar.name })}</div>
+              <div class="text-[10px] font-mono opacity-70">${T('tallerFullCost', { tier: maxTier, cost: rep.fullCost.toLocaleString() })}</div>
             </div>
           </div>
         `;
       }
 
-      document.getElementById('taller-car-banner').textContent =
-        `Piezas instaladas en tu ${curCar.name} · Cada coche tiene sus propias mejoras independientes (al comprar otro coche empieza de serie en Nv.0).`;
+      document.getElementById('taller-car-banner').textContent = T('tallerBanner', { car: curCar.name });
 
       const ul = document.getElementById('upgrades-list');
       ul.innerHTML = '';
       UPGRADE_DEFS.forEach(u => {
+        const uTxt = window.I18N ? window.I18N.upgradeInfo(u.id) : { name: u.name, desc: u.desc };
         const lvl = curUp[u.id] || 0, maxed = lvl >= u.max, cost = getUpgradeCost(u), can = save.cash >= cost;
         const bars = Array.from({ length: u.max }, (_, i) => `<div class="h-1.5 flex-1 rounded-sm ${i < lvl ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.5)]' : 'bg-black/60 border border-slate-700/70'}"></div>`).join('');
         const div = document.createElement('div');
         div.className = 'metal-card rounded-xl p-3 flex flex-col justify-between gap-2';
         div.innerHTML = `
           <div>
-            <div class="flex items-center justify-between font-bold text-slate-100"><span>${u.icon} ${u.name}</span><span class="font-mono text-[11px] text-amber-300/80">Nv.${lvl}/${u.max}</span></div>
-            <div class="text-slate-400 mt-0.5">${u.desc}</div>
+            <div class="flex items-center justify-between font-bold text-slate-100"><span>${u.icon} ${uTxt.name}</span><span class="font-mono text-[11px] text-amber-300/80">${lvl}/${u.max}</span></div>
+            <div class="text-slate-400 mt-0.5">${uTxt.desc}</div>
             <div class="flex gap-1 mt-2">${bars}</div>
           </div>
           <button class="btn w-full ${maxed ? 'opacity-50' : can ? 'btn-primary' : 'opacity-50'}" ${maxed || !can ? 'disabled' : ''}>
-            ${maxed ? '✓ AL MÁXIMO' : `Mejorar · ${cost.toLocaleString()} pts`}
+            ${maxed ? T('upgradeMaxed') : T('upgradeBuy', { cost: cost.toLocaleString() })}
           </button>
         `;
         div.querySelector('button').addEventListener('click', () => {
@@ -3978,6 +4072,8 @@
         const cHpPct = cRep.hpPct;
         const cUp = owned ? getCarUpgrades(c.id) : null;
         const totalUpLvls = cUp ? (cUp.engine + cUp.tires + cUp.armor + cUp.gun + cUp.bumper) : 0;
+        const cTag = window.I18N ? window.I18N.carTagline(c.id) : c.tagline;
+        const tPrefix = T('tierShortPrefix');
         const div = document.createElement('div');
         div.className = `metal-card rounded-xl overflow-hidden flex flex-col justify-between ${eq ? '!border-amber-400 ring-1 ring-amber-400/50' : ''}`;
         div.innerHTML = `
@@ -3986,22 +4082,22 @@
               <img src="${getCarPhoto(c.id, owned && cRep.dmgPct > 0)}" alt="${c.name}" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
               <span class="absolute top-2 left-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/80 border border-slate-600/60 text-amber-300">
-                ${c.tiers.map(t => 'N' + t).join(' · ')}
+                ${c.tiers.map(t => tPrefix + t).join(' · ')}
               </span>
               <span class="absolute top-2 right-2 text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-black/80 border border-slate-600/60 ${owned ? (cHpPct === 0 ? 'text-red-400' : cRep.dmgPct > 0 ? 'text-amber-300' : 'text-emerald-400') : 'text-amber-400'}">
-                ${owned ? (cHpPct === 0 ? '💥 KO' : eq ? `ACTIVO · ${cHpPct}%` : `TUYO · ${cHpPct}%`) : c.price.toLocaleString() + ' pts'}
+                ${owned ? (cHpPct === 0 ? T('carKo') : eq ? T('carOwnedActive', { hp: cHpPct }) : T('carOwned', { hp: cHpPct })) : c.price.toLocaleString() + ' ' + cur}
               </span>
               <div class="absolute bottom-1.5 left-2.5 font-black italic tracking-wide text-white text-sm">${c.name} <span class="font-normal not-italic opacity-75 text-xs">'${String(c.year).slice(2)}</span></div>
             </div>
             <div class="p-2.5 space-y-2">
-              <p class="text-slate-300 leading-snug">${c.tagline}${owned ? ` · <span class="font-mono text-[10px] text-amber-300">${totalUpLvls} mejoras</span>` : ' · <span class="font-mono text-[10px] text-slate-400">De serie (Nv.0)</span>'}</p>
+              <p class="text-slate-300 leading-snug">${cTag}${owned ? ` · <span class="font-mono text-[10px] text-amber-300">${T('carUpgradesCount', { n: totalUpLvls })}</span>` : ` · <span class="font-mono text-[10px] text-slate-400">${T('carStock')}</span>`}</p>
               <div class="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
                 <div class="led-box rounded px-1.5 py-1 text-center text-amber-300">⚡ ${Math.round(c.speed * 0.45)}</div>
                 <div class="led-box rounded px-1.5 py-1 text-center text-emerald-300">🛡 ${c.armor}</div>
                 <div class="led-box rounded px-1.5 py-1 text-center text-red-300">🔫 ${c.weaponDmg}</div>
               </div>
               <button class="btn w-full ${eq ? 'opacity-60' : owned ? 'btn-primary' : canBuy ? 'btn-danger' : 'opacity-50'}" ${eq || (!owned && !canBuy) ? 'disabled' : ''}>
-                ${eq ? '✓ En tu garaje' : owned ? 'Seleccionar coche' : `Comprar · ${c.price.toLocaleString()} pts`}
+                ${eq ? T('carInGarage') : owned ? T('carSelect') : T('carBuy', { cost: c.price.toLocaleString() })}
               </button>
             </div>
           </div>
@@ -4014,9 +4110,9 @@
             save.cash -= c.price;
             save.ownedCars.push(c.id);
             save.currentCar = c.id;
-            // Brand new car starts completely stock (Lv.0) and 100% healthy!
             save.carUpgrades[c.id] = freshCarUpgrades();
             save.carHpRatio[c.id] = 1.0;
+            if (window.Platform) window.Platform.happytime();
           }
           ensureValidTierForCar(); persistSave(); renderGarageUI();
         });
@@ -4157,8 +4253,37 @@
       }
       openGarage();
     });
-    document.getElementById('btn-res-garage').addEventListener('click', openGarage);
-    document.getElementById('btn-res-rematch').addEventListener('click', openRaceSelect);
+    document.getElementById('btn-res-double-ad').addEventListener('click', () => {
+      if (lastRaceDoubled || lastRaceRewardCash <= 0 || !window.Platform) return;
+      sfx.unlock();
+      window.Platform.showRewardedAd({
+        label: T('adDoubleLabel'),
+        onReward: () => {
+          lastRaceDoubled = true;
+          const bonus = lastRaceRewardCash;
+          save.cash += bonus;
+          persistSave();
+          sfx.pickup();
+          window.Platform.happytime();
+          const cur = T('currency');
+          document.getElementById('res-total-money').textContent = `+${(bonus * 2).toLocaleString()} ${cur}`;
+          document.getElementById('res-double-msg').textContent = T('resDoubleDone', { amt: (bonus * 2).toLocaleString() });
+          const btn = document.getElementById('btn-res-double-ad');
+          btn.disabled = true;
+          btn.classList.add('opacity-50');
+          btn.textContent = '✓ ×2';
+        },
+      });
+    });
+
+    document.getElementById('btn-res-garage').addEventListener('click', () => {
+      if (window.Platform) window.Platform.maybeShowMidgameAd(() => openGarage());
+      else openGarage();
+    });
+    document.getElementById('btn-res-rematch').addEventListener('click', () => {
+      if (window.Platform) window.Platform.maybeShowMidgameAd(() => openRaceSelect());
+      else openRaceSelect();
+    });
     document.getElementById('btn-vic-ranking').addEventListener('click', () => {
       document.getElementById('victory-modal').classList.add('hidden');
       if (document.getElementById('results-modal').classList.contains('hidden')) {
@@ -4173,6 +4298,17 @@
       document.getElementById('victory-modal').classList.add('hidden');
       openGarage();
     });
+    const onLangToggle = () => {
+      if (!window.I18N) return;
+      sfx.unlock();
+      window.I18N.toggle();
+      renderGarageUI();
+      if (lobbyState && screenMode === 'lobby') renderRaceSelectUI();
+      syncTouchControlsUI();
+    };
+    document.getElementById('btn-intro-lang').addEventListener('click', onLangToggle);
+    document.getElementById('btn-garage-lang').addEventListener('click', onLangToggle);
+
     document.getElementById('btn-touchmode-toggle').addEventListener('click', () => {
       save.touchMode = (save.touchMode || 'buttons') === 'buttons' ? 'joystick' : 'buttons';
       persistSave(); renderGarageUI(); syncTouchControlsUI();
@@ -4180,7 +4316,10 @@
     document.getElementById('btn-autogas-toggle').addEventListener('click', () => {
       save.autoGas = !save.autoGas; persistSave(); renderGarageUI(); syncTouchControlsUI();
     });
-    document.getElementById('btn-blood-toggle').addEventListener('click', () => { save.classicBlood = !save.classicBlood; persistSave(); renderGarageUI(); });
+    document.getElementById('btn-blood-toggle').addEventListener('click', () => {
+      if (window.Platform && window.Platform.COMMERCIAL_SAFE) return;
+      save.classicBlood = !save.classicBlood; persistSave(); renderGarageUI();
+    });
     document.getElementById('btn-dismiss-portrait').addEventListener('click', () => {
       document.getElementById('portrait-tip').classList.remove('active');
     });
@@ -4233,6 +4372,9 @@
         });
       });
     });
+
+    // Apply auto-detected browser language (EN/ES) across static DOM before starting
+    if (window.I18N) window.I18N.applyStaticDOM();
 
     // Main loop
     let lastNow = performance.now();

@@ -1,9 +1,11 @@
-const CACHE_NAME = 'rally80s-chapa-y-plomo-v2';
+const CACHE_NAME = 'rally80s-chapa-y-plomo-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './styles/app.css',
+  './src/platform.js',
+  './src/i18n.js',
   './src/assets.js',
   './src/game.js',
   './assets/icon.svg',
