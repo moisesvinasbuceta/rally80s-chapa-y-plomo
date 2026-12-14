@@ -284,10 +284,14 @@
       opacity: 1;
       border-color: #fef08a;
     }
+    /* Hide mobile touch pads on desktop mouse/keyboard browsers; reveal on touch devices */
+    body:not(.touch-ui) .touch-only-ctrl { display: none !important; }
+    body.touch-ui #pc-controls-pill { display: none !important; }
+
     /* Show rotate suggestion only in narrow portrait viewports */
     #portrait-tip { display: none; }
     @media (orientation: portrait) and (max-width: 767px) {
-      #portrait-tip.active { display: flex; }
+      body.touch-ui #portrait-tip.active { display: flex; }
       .steer-btn { width: 64px; height: 62px; }
       .pedal-gas { width: 66px; height: 60px; }
       .pedal-brake { width: 52px; height: 48px; }

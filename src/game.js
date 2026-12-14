@@ -1363,6 +1363,7 @@
       document.getElementById('intro-overlay').classList.remove('hidden');
       document.getElementById('intro-title-block').classList.add('hidden');
       document.getElementById('intro-caption').classList.remove('hidden');
+      document.getElementById('intro-quick-cta').classList.remove('hidden');
       document.getElementById('garage-screen').classList.add('hidden');
       document.getElementById('race-select-screen').classList.add('hidden');
       document.getElementById('race-hud').classList.add('hidden');
@@ -1393,23 +1394,23 @@
       let fiestaX = cx + 70 + Math.sin(introT * 2.2) * 28;
       let fiestaY = cy - 22 + Math.sin(introT * 3.1) * 26;
       let fiestaAng = Math.cos(introT * 3.1) * 0.12;
-      let seatX = cx - 95 + Math.min(80, introT * 14);
+      let seatX = cx - 95 + Math.min(80, introT * 20);
       let seatY = cy + 16 + Math.sin(introT * 2.5 - 0.8) * 24;
       let seatAng = Math.atan2(fiestaY - seatY, fiestaX - seatX) * 0.35;
 
       let firing = false;
-      if (introT < 2.2) cap.textContent = T('introCap1');
-      else if (introT < 5.0) {
+      if (introT < 1.3) cap.textContent = T('introCap1');
+      else if (introT < 3.0) {
         cap.textContent = T('introCap2');
         firing = true; introShotTimer += dt;
-        if (introShotTimer > 0.11) {
+        if (introShotTimer > 0.10) {
           introShotTimer = 0; sfx.shot();
-          introBullets.push({ x: seatX + 26, y: seatY - 3, vx: 620, vy: (fiestaY - seatY) * 1.4 });
+          introBullets.push({ x: seatX + 26, y: seatY - 3, vx: 640, vy: (fiestaY - seatY) * 1.4 });
         }
-      } else if (introT < 6.5) {
+      } else if (introT < 4.2) {
         cap.textContent = T('introCap3');
-        const spinT = introT - 5.0;
-        fiestaX += spinT * 55; fiestaY -= spinT * 38; fiestaAng += spinT * 5.5; seatX += spinT * 120;
+        const spinT = introT - 3.0;
+        fiestaX += spinT * 65; fiestaY -= spinT * 42; fiestaAng += spinT * 5.8; seatX += spinT * 135;
         if (!introBoomDone) {
           introBoomDone = true; sfx.explosion();
           for (let i = 0; i < 42; i++) {
@@ -1419,13 +1420,14 @@
         }
       } else {
         cap.classList.add('hidden');
+        document.getElementById('intro-quick-cta').classList.add('hidden');
         document.getElementById('intro-title-block').classList.remove('hidden');
         fiestaX = w + 300; seatX = w + 300;
       }
 
-      if (introT < 6.4) {
+      if (introT < 4.1) {
         introParts.push({ x: seatX - 20, y: seatY + 2, vx: -180, vy: (Math.random()-0.5)*20, r: 4, life: 0.35, max: 0.35, fire: false });
-        if (introT > 3.2) introParts.push({ x: fiestaX - 16, y: fiestaY, vx: -160, vy: (Math.random()-0.5)*30, r: 7, life: 0.45, max: 0.45, fire: Math.random() < 0.35 });
+        if (introT > 2.0) introParts.push({ x: fiestaX - 16, y: fiestaY, vx: -160, vy: (Math.random()-0.5)*30, r: 7, life: 0.45, max: 0.45, fire: Math.random() < 0.35 });
       }
 
       ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
@@ -1438,11 +1440,11 @@
         } else if (b.x > w + 40) introBullets.splice(i, 1);
       }
 
-      if (introT < 6.6) {
+      if (introT < 4.3) {
         ctx.save(); ctx.translate(fiestaX, fiestaY); ctx.scale(1.45, 1.45);
-        drawCarSprite(0, 0, fiestaAng, fiestaSpec, { night: true, hpRatio: introT > 3.5 ? 0.3 : 1 }); ctx.restore();
+        drawCarSprite(0, 0, fiestaAng, fiestaSpec, { night: true, hpRatio: introT > 2.2 ? 0.3 : 1 }); ctx.restore();
         ctx.save(); ctx.translate(seatX, seatY); ctx.scale(1.45, 1.45);
-        drawCarSprite(0, 0, seatAng, seatSpec, { night: true, firing, nitro: introT > 4.6, bumperLvl: 2 }); ctx.restore();
+        drawCarSprite(0, 0, seatAng, seatSpec, { night: true, firing, nitro: introT > 2.8, bumperLvl: 2 }); ctx.restore();
       }
 
       for (let i = introParts.length - 1; i >= 0; i--) {
@@ -2040,10 +2042,13 @@
       cam.x = player.x; cam.y = player.y; cam.shake = 0;
       document.getElementById('countdown-el').classList.remove('hidden');
       document.getElementById('stick-hint').style.opacity = '1';
+      const pcPill = document.getElementById('pc-controls-pill');
+      if (pcPill) pcPill.style.opacity = '1';
       if (playerHpRatio < 0.99) {
-        triggerKillFeed(`⚠️ Sales sin reparar (${Math.round(playerHpRatio * 100)}% chasis)`);
+        triggerKillFeed(`⚠️ ${T('badgeDamaged', { hp: Math.round(playerHpRatio * 100) })}`);
       } else if (!playerSpec.tiers.includes(save.selectedTier) && Math.max(...playerSpec.tiers) < save.selectedTier) {
-        triggerKillFeed(`⚠️ ${playerSpec.name} es inferior para ${tierDef.short} — ¡suerte!`);
+        const tShort = window.I18N ? window.I18N.tierShort(save.selectedTier) : tierDef.short;
+        triggerKillFeed(T('kfUnderpowered', { car: playerSpec.name, tier: tShort }));
       }
     }
 
@@ -2089,21 +2094,21 @@
           persistSave();
           sfx.setEngine(0, 60, false);
           if (playerDeadDelay <= 0) playerDeadDelay = 1.75;
-          triggerKillFeed('💥 ¡COCHE DESTROZADO! Eliminado (0 pts)');
+          triggerKillFeed(T('kfPlayerWrecked'));
         } else {
           if (attacker && attacker.isPlayer) {
             const bounty = TIER_DEFS[save.selectedTier].killBounty || 250;
             runKills++; runCash += bounty;
-            triggerKillFeed(`💥 ¡${target.name} DESTROZADO! +${bounty.toLocaleString()} pts`);
+            triggerKillFeed(T('kfRivalWrecked', { name: target.name, bounty: bounty.toLocaleString() }));
           } else {
-            triggerKillFeed(`💥 ¡${target.name} HA EXPLOTADO!`);
+            triggerKillFeed(T('kfRivalBoom', { name: target.name }));
           }
           const player = racers.find(r => r.isPlayer);
           const rivalsAlive = racers.filter(r => !r.isPlayer && !r.destroyed).length;
           if (rivalsAlive === 0 && player && !player.destroyed && koWinDelay <= 0) {
             koWinDelay = 1.25;
             const koBonus = Math.round(activeTrack.def.basePrize * 0.50);
-            triggerKillFeed(`💀 ¡KO TOTAL! BONUS +${koBonus.toLocaleString()} pts (50% premio)`);
+            triggerKillFeed(T('kfKoBonus', { amt: koBonus.toLocaleString() }));
           }
         }
       }
@@ -2129,7 +2134,7 @@
         else if (countdown > 0.8) el.textContent = '2';
         else if (countdown > 0) el.textContent = '1';
         else {
-          raceState = 'racing'; raceClock = 0; el.textContent = '¡YA!';
+          raceState = 'racing'; raceClock = 0; el.textContent = T('goTxt');
           setTimeout(() => document.getElementById('countdown-el').classList.add('hidden'), 450);
         }
         return;
@@ -2296,7 +2301,7 @@
           } else if (r.isPlayer && r.dryClickCd <= 0) {
             r.dryClickCd = 0.65;
             sfx.dryClick();
-            triggerKillFeed('🔫 ¡SIN BALAS! Recoge munición en pista');
+            triggerKillFeed(T('kfAmmoEmpty'));
           }
         }
 
@@ -2357,9 +2362,9 @@
                 damageRacer(b, dmgToB, a);
                 damageRacer(a, dmgToA, b);
                 if (a.isPlayer && a.bumperLvl > 0 && imp > 52 && killFeedTimer < 0.7) {
-                  triggerKillFeed(`⚡ ¡EMBESTIDA CON PINCHOS a ${b.name}! (-${Math.round(dmgToB)} HP)`);
+                  triggerKillFeed(T('kfSpikeRam', { name: b.name, dmg: Math.round(dmgToB) }));
                 } else if (b.isPlayer && b.bumperLvl > 0 && imp > 52 && killFeedTimer < 0.7) {
-                  triggerKillFeed(`⚡ ¡EMBESTIDA CON PINCHOS a ${a.name}! (-${Math.round(dmgToA)} HP)`);
+                  triggerKillFeed(T('kfSpikeRam', { name: a.name, dmg: Math.round(dmgToA) }));
                 }
               } else if (!a.destroyed) {
                 damageRacer(a, Math.max(2.5, baseDmg * 0.85), null);
@@ -2397,7 +2402,7 @@
               r.vy += Math.sin(ang) * 140;
             }
           }
-          if (attacker && attacker.isPlayer) triggerKillFeed('🛢️ ¡BIDÓN EXPLOSIVO DETONADO!');
+          if (attacker && attacker.isPlayer) triggerKillFeed(T('kfBarrelBoom'));
         } else if (d.kind === 'crate') {
           sfx.crash();
           // Burst into rolling Spanish oranges & wood splinters!
@@ -2510,7 +2515,8 @@
             sp.fleeTimer = 2.0;
             sp.vx = sp.outNx * 95 + (Math.random() - 0.5) * 35;
             sp.vy = sp.outNy * 95 + (Math.random() - 0.5) * 35;
-            sp.shout = ['¡AGÁCHATE!', '¡CUIDAO!', '¡AY MADRE!'][Math.floor(Math.random() * 3)];
+            const duckList = window.I18N ? window.I18N.crowdList('crowdDuck') : ['DUCK!'];
+            sp.shout = duckList[Math.floor(Math.random() * duckList.length)];
             sp.shoutTimer = 1.4;
           }
         }
@@ -2532,8 +2538,8 @@
         }
       }
 
-      // Update animated trackside spectators (cheer, dive away, or Modo Gore splat if run over — 0 pts/money!)
-      const panicShouts = ['¡OJO!', '¡APARTA!', '¡QUE ME LLEVA!', '¡DALE GAS!', '¡OLE!'];
+      // Update animated trackside spectators (cheer & dive away safely)
+      const panicShouts = window.I18N ? window.I18N.crowdList('crowdPanic') : ['WATCH OUT!'];
       for (const sp of spectators) {
         if (sp.dead) continue;
         if (sp.shoutTimer > 0) sp.shoutTimer -= dt;
@@ -3537,12 +3543,15 @@
 
     function stepRaceLobbyFill() {
       if (!lobbyState || lobbyState.missed || lobbyState.launched) return;
+      const holdR1Spot = (save.round === 1 && lobbyState.playerTier === null);
       // Find next tier in fillOrder that still has space (< 4) and an available AI driver
       let added = false;
       while (lobbyState.fillIdx < lobbyState.fillOrder.length) {
         const tNum = lobbyState.fillOrder[lobbyState.fillIdx++];
         const tc = lobbyState.tiers[tNum];
-        if (tc.slots.length < 4 && tc.queue.length > 0) {
+        // On Round 1 onboarding, hold the 4th seat in Tier 1 open so new players never get locked out while reading!
+        const cap = (holdR1Spot && tNum === 1) ? 3 : 4;
+        if (tc.slots.length < cap && tc.queue.length > 0) {
           tc.slots.push(tc.queue.shift());
           added = true;
           break;
@@ -3560,7 +3569,7 @@
           stopRaceLobbyTimers();
           lobbyTimeout = setTimeout(() => launchFromRaceLobby(), 450);
         }
-      } else if (allFull) {
+      } else if (allFull && !holdR1Spot) {
         // Player waited too long — ALL 3 races are full! No seat left!
         lobbyState.missed = true;
         stopRaceLobbyTimers();
@@ -3745,6 +3754,7 @@
       const banner = document.getElementById('rs-banner');
       const bannerTxt = document.getElementById('rs-banner-txt');
       const bannerBtn = document.getElementById('btn-rs-action');
+      const isFirstRaceGuide = (save.round === 1 && lobbyState.playerTier === null && !lobbyState.missed);
       if (lobbyState.missed) {
         banner.className = 'mx-3.5 mt-3 rounded-xl border border-red-500/70 bg-red-500/20 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0';
         bannerTxt.textContent = T('lobbyMissedBanner', { round: save.round });
@@ -3757,6 +3767,10 @@
         bannerTxt.textContent = T('lobbyJoinedBanner', { tierName: tName, track: myCard.track.name });
         bannerBtn.textContent = T('lobbyLaunchBtn');
         document.getElementById('btn-rs-back').classList.add('hidden');
+      } else if (isFirstRaceGuide) {
+        banner.className = 'mx-3.5 mt-3 rounded-xl border border-amber-400/75 bg-amber-500/15 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0';
+        bannerTxt.textContent = T('lobbyR1Banner');
+        bannerBtn.textContent = T('lobbyR1Btn');
       } else {
         banner.classList.add('hidden');
       }
@@ -3769,6 +3783,7 @@
         const tShort = window.I18N ? window.I18N.tierShort(tNum) : td.short;
         const tc = lobbyState.tiers[tNum];
         const tr = tc.track;
+        const trBadge = window.I18N ? window.I18N.trackBadge(tr.id, tr.badge) : tr.badge;
         const koHalf = Math.round(tr.basePrize * 0.50);
         const isFull = tc.slots.length >= 4;
         const isMine = lobbyState.playerTier === tNum;
@@ -3786,6 +3801,7 @@
         const card = document.createElement('div');
         card.className = `metal-card rounded-xl p-3 flex flex-col justify-between gap-2.5 transition-all ${
           isMine ? '!border-emerald-400 ring-2 ring-emerald-400/45'
+          : (isFirstRaceGuide && tNum === 1) ? '!border-amber-400 ring-2 ring-amber-400/60 hover:brightness-110 cursor-pointer'
           : isFull ? 'opacity-65'
           : canJoin ? 'hover:!border-amber-400 hover:brightness-110 cursor-pointer'
           : 'opacity-60'
@@ -3831,7 +3847,7 @@
                   ${tr.tier === 3 ? `<span class="text-emerald-400">${T('wideTag')}</span>` : ''}
                 </div>
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-[10px] opacity-70">${tr.night ? T('nightTag') : T('dayTag')} · ${tr.badge}</span>
+                  <span class="text-[10px] opacity-70">${tr.night ? T('nightTag') : T('dayTag')} · ${trBadge}</span>
                 </div>
               </div>
             </div>
@@ -4123,10 +4139,47 @@
     // =========================================================================
     // 11. INPUTS & EVENT WIRING
     // =========================================================================
+    // Auto-detect touch devices vs desktop mouse/keyboard so PC players get a clean unobstructed viewport!
+    const isCoarsePointer = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+    if (isCoarsePointer) document.body.classList.add('touch-ui');
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') document.body.classList.add('touch-ui');
+    }, { passive: true });
+
+    const fadePcHint = () => {
+      const pill = document.getElementById('pc-controls-pill');
+      if (pill && pill.style.opacity !== '0') pill.style.opacity = '0';
+    };
+
+    const quickLaunchFromIntro = () => {
+      sfx.unlock();
+      if (save.round === 1 && !save.champion && getCarHpRatio(save.currentCar) > 0.01) {
+        // First-minute CrazyGames onboarding: get the player straight onto the track in 1 click!
+        save.selectedTier = 1;
+        save.selectedTrack = 'poligono';
+        ensureValidTierForCar();
+        persistSave();
+        startRace();
+      } else {
+        openRaceSelect();
+      }
+    };
+
+    canvas.addEventListener('contextmenu', (e) => { if (screenMode === 'race') e.preventDefault(); });
     canvas.addEventListener('pointerdown', (e) => {
       sfx.unlock();
-      if (screenMode === 'intro') { if (introT > 6.5) openGarage(); return; }
+      if (screenMode === 'intro') { if (introT > 4.2) quickLaunchFromIntro(); return; }
       if (screenMode !== 'race') return;
+      if (e.pointerType === 'mouse') {
+        fadePcHint();
+        if (e.button === 2) {
+          const pl = racers.find(r => r.isPlayer);
+          if (pl) dropMine(pl);
+        } else {
+          keys.fire = true;
+        }
+        return;
+      }
       if ((save.touchMode || 'buttons') !== 'joystick') return;
       if (e.clientX < window.innerWidth * 0.62 && !touchStick.active) {
         touchStick.active = true; touchStick.id = e.pointerId;
@@ -4144,7 +4197,10 @@
       touchStick.cy = touchStick.oy + Math.sin(ang) * cl;
       touchStick.mag = cl / maxR; touchStick.angle = ang;
     });
-    const relStick = (e) => { if (touchStick.active && e.pointerId === touchStick.id) { touchStick.active = false; touchStick.id = null; touchStick.mag = 0; } };
+    const relStick = (e) => {
+      if (e.pointerType === 'mouse') keys.fire = false;
+      if (touchStick.active && e.pointerId === touchStick.id) { touchStick.active = false; touchStick.id = null; touchStick.mag = 0; }
+    };
     canvas.addEventListener('pointerup', relStick);
     canvas.addEventListener('pointercancel', relStick);
 
@@ -4212,14 +4268,18 @@
     window.addEventListener('keydown', (e) => {
       sfx.unlock();
       const k = e.key.toLowerCase();
-      if (screenMode === 'intro' && (k === ' ' || k === 'enter' || k === 'escape')) { openGarage(); return; }
+      if (screenMode === 'intro' && (k === ' ' || k === 'enter')) { e.preventDefault(); quickLaunchFromIntro(); return; }
+      if (screenMode === 'intro' && k === 'escape') { openGarage(); return; }
+      if (screenMode === 'race' && (k === 'arrowup' || k === 'w' || k === 'arrowleft' || k === 'a' || k === 'arrowright' || k === 'd')) {
+        fadePcHint();
+      }
       if (k === 'arrowup' || k === 'w') { e.preventDefault(); keys.up = true; }
       if (k === 'arrowdown' || k === 's') { e.preventDefault(); keys.down = true; }
       if (k === 'arrowleft' || k === 'a') { e.preventDefault(); keys.left = true; }
       if (k === 'arrowright' || k === 'd') { e.preventDefault(); keys.right = true; }
-      if (k === 'f' || k === 'j' || k === 'z') keys.fire = true;
-      if (k === ' ' || k === 'shift') { e.preventDefault(); keys.nitro = true; }
-      if ((k === 'x' || k === 'k' || k === 'm') && screenMode === 'race') { const pl = racers.find(r => r.isPlayer); if (pl) dropMine(pl); }
+      if (k === ' ' || k === 'f' || k === 'j' || k === 'z') { e.preventDefault(); keys.fire = true; }
+      if (k === 'shift') { e.preventDefault(); keys.nitro = true; }
+      if ((k === 'x' || k === 'e' || k === 'k' || k === 'm') && screenMode === 'race') { const pl = racers.find(r => r.isPlayer); if (pl) dropMine(pl); }
     });
     window.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
@@ -4227,11 +4287,13 @@
       if (k === 'arrowdown' || k === 's') keys.down = false;
       if (k === 'arrowleft' || k === 'a') keys.left = false;
       if (k === 'arrowright' || k === 'd') keys.right = false;
-      if (k === 'f' || k === 'j' || k === 'z') keys.fire = false;
-      if (k === ' ' || k === 'shift') keys.nitro = false;
+      if (k === ' ' || k === 'f' || k === 'j' || k === 'z') keys.fire = false;
+      if (k === 'shift') keys.nitro = false;
     });
 
     document.getElementById('btn-skip-intro').addEventListener('click', () => { sfx.unlock(); openGarage(); });
+    document.getElementById('btn-intro-quick-race').addEventListener('click', quickLaunchFromIntro);
+    document.getElementById('btn-intro-play-now').addEventListener('click', quickLaunchFromIntro);
     document.getElementById('btn-enter-garage').addEventListener('click', () => { sfx.unlock(); openGarage(); });
     document.getElementById('btn-replay-intro').addEventListener('click', () => { sfx.unlock(); startIntro(); });
     document.getElementById('btn-hero-repair').addEventListener('click', repairCurrentCar);
@@ -4241,6 +4303,7 @@
       if (!lobbyState) return;
       if (lobbyState.missed) simulateMissedRound();
       else if (lobbyState.playerTier !== null) launchFromRaceLobby();
+      else if (save.round === 1) joinRaceLobbyTier(1);
     });
     document.getElementById('btn-to-garage').addEventListener('click', () => {
       resetTouchInputs();

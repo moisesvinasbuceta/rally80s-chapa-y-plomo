@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rally80s-chapa-y-plomo-v3';
+const CACHE_NAME = 'rally80s-chapa-y-plomo-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

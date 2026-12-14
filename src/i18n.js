@@ -1,5 +1,5 @@
 // =========================================================================
-// RALLY 80s — Lightweight EN / ES Internationalization (Auto-detect + Toggle)
+// RALLY 80s — Lightweight EN / ES Internationalization (English default for CrazyGames)
 // =========================================================================
 (function (global) {
   const LANG_KEY = 'rally80s_lang_v1';
@@ -9,9 +9,10 @@
       gameTitle: 'RALLY 80s: CHAPA Y PLOMO',
       gameSubtitle: 'CHAPA Y PLOMO',
       introBadge: 'CAMPEONATO CLÁSICO DE COMBATE',
-      introSkip: 'Saltar intro ⏭',
-      introTagline: '7 clásicos europeos · 3 categorías · 16 pilotos con retrato · 12 circuitos',
-      introEnter: '🏁 ENTRAR AL TALLER',
+      introSkip: 'Saltar ⏭',
+      introTagline: '7 clásicos europeos · 3 categorías · 16 pilotos · 12 circuitos',
+      introPlayNow: '🏁 CORRER YA',
+      introEnter: '🔧 ENTRAR AL TALLER',
       introReplay: '↻ Repetir intro',
       introCap1: '«Madrugada en la Nacional IV. Un Brisa XR2 cree que se escapa…»',
       introCap2: '«…pero el Ibérico 127 lleva premio bajo el capó.»',
@@ -31,7 +32,8 @@
       btnAutoGasOff: 'Auto-Gas: OFF',
       standingsHeader: 'Clasificación general del campeonato · 16 pilotos',
       btnResetCareer: 'Reiniciar campeonato',
-      pcControlsHint: 'PC: WASD · F Fuego · Espacio Nitro · X Mina',
+      pcControlsHint: 'PC: WASD / Flechas · Espacio Fuego · Shift Nitro · X Mina',
+      pcHudPill: '⌨️ WASD / Flechas Conducir · Espacio / Clic Fuego · Shift Nitro · X Mina',
       ctaGoRaces: '🏁 IR A CARRERAS · JORNADA {round}',
       ctaGoRacesDmg: '🏁 IR A CARRERAS · JORNADA {round} ({hp}% HP)',
       ctaRepairFirst: '🔧 REPARAR COCHE PARA CORRER',
@@ -70,6 +72,8 @@
 
       lobbyTitle: '🏁 JORNADA {round} — ELIGE TU CARRERA',
       lobbySubtitle: 'Toca un nivel para inscribirte antes de que los pilotos llenen las 4 plazas de cada parrilla.',
+      lobbyR1Banner: '👉 PRIMERA CARRERA: ¡Toca Nivel 1 (izquierda) para salir a pista!',
+      lobbyR1Btn: '🏁 ¡CORRER NIVEL 1!',
       lobbyBack: '← Taller',
       lobbyFooterLeft: 'Las otras 2 carreras se corren en paralelo y reparten puntos del campeonato.',
       lobbyJoinedBadge: '✓ Inscrito en N{tier}',
@@ -108,10 +112,14 @@
       portraitTip: '📱 Gira el móvil en horizontal para jugar como en consola',
       stickHint: '🕹️ Arrastra con el pulgar izquierdo para girar',
       goTxt: '¡YA!',
-      kfDestroyed: '💥 ¡RIVAL DESTROZADO!',
-      kfPlayerKo: '💥 ¡TU COCHE HA EXPLOTADO! SIN REAPARICIÓN',
-      kfAmmoEmpty: '🔫 ¡SIN BALAS! RECOGE CAJAS AMARILLAS EN PISTA',
-      kfKoTotal: '💀 ¡EXTERMINIO TOTAL! TODOS LOS RIVALES KO',
+      kfUnderpowered: '⚠️ {car} es inferior para {tier} — ¡suerte!',
+      kfPlayerWrecked: '💥 ¡COCHE DESTROZADO! Eliminado (0 pts)',
+      kfRivalWrecked: '💥 ¡{name} DESTROZADO! +{bounty} cr',
+      kfRivalBoom: '💥 ¡{name} HA EXPLOTADO!',
+      kfKoBonus: '💀 ¡KO TOTAL! BONUS +{amt} cr (50% premio)',
+      kfAmmoEmpty: '🔫 ¡SIN BALAS! Recoge cajas amarillas en pista',
+      kfSpikeRam: '⚡ ¡EMBESTIDA CON PINCHOS a {name}! (-{dmg} HP)',
+      kfBarrelBoom: '🛢️ ¡BIDÓN EXPLOSIVO DETONADO!',
 
       resTabRanking: '🏆 Ranking General (J.{round})',
       resTabRaces: '🏁 3 Carreras de la Jornada',
@@ -170,6 +178,22 @@
         bumper: ['Parachoques Pinchos', 'Doble daño al embestir rivales'],
         mines:  ['Cargador de Minas', '+1 mina extra por carrera'],
       },
+      trackBadges: {
+        poligono: 'ASFALTO NOCTURNO',
+        monegros: 'TIERRA SUELTA',
+        mancha: 'MIXTO RURAL',
+        vigo: 'PUERTO NOCTURNO',
+        despenaperros: 'MIXTO MONTAÑA',
+        fito: 'ASFALTO VERDE',
+        montjuic: 'URBANO RÁPIDO',
+        alentejo: 'TIERRA PORTUGUESA',
+        jarama: 'GP ANCHO ASFALTO',
+        costasol: 'AUTOVÍA 300 KM/H',
+        pirineos: 'MONTAÑA ANCHA',
+        estoril: 'ÉLITE GP ANCHO',
+      },
+      crowdDuck: ['¡AGÁCHATE!', '¡CUIDAO!', '¡AY MADRE!'],
+      crowdPanic: ['¡OJO!', '¡APARTA!', '¡QUE ME LLEVA!', '¡DALE GAS!', '¡OLE!'],
       currency: 'cr',
       playerName: 'TÚ (Santi)',
       playerHudName: 'TÚ',
@@ -179,9 +203,10 @@
       gameTitle: 'RALLY 80s: STEEL & LEAD',
       gameSubtitle: 'STEEL & LEAD',
       introBadge: 'CLASSIC COMBAT CHAMPIONSHIP',
-      introSkip: 'Skip Intro ⏭',
+      introSkip: 'Skip ⏭',
       introTagline: '7 Euro classics · 3 tiers · 16 drivers · 12 circuits',
-      introEnter: '🏁 ENTER GARAGE',
+      introPlayNow: '🏁 RACE NOW',
+      introEnter: '🔧 GARAGE',
       introReplay: '↻ Replay Intro',
       introCap1: '“Midnight on Highway IV. A Brisa XR2 thinks it can outrun you…”',
       introCap2: '“…but your Ibérico 127 packs a surprise under the hood.”',
@@ -201,7 +226,8 @@
       btnAutoGasOff: 'Auto-Gas: OFF',
       standingsHeader: 'Overall Championship Standings · 16 Drivers',
       btnResetCareer: 'Reset Career',
-      pcControlsHint: 'PC: WASD · F Fire · Space Nitro · X Mine',
+      pcControlsHint: 'PC: WASD / Arrows · Space Fire · Shift Nitro · X Mine',
+      pcHudPill: '⌨️ WASD / Arrows Drive · Space / Click Fire · Shift Nitro · X Mine',
       ctaGoRaces: '🏁 GO TO RACES · ROUND {round}',
       ctaGoRacesDmg: '🏁 GO TO RACES · ROUND {round} ({hp}% HP)',
       ctaRepairFirst: '🔧 REPAIR CAR TO RACE',
@@ -240,6 +266,8 @@
 
       lobbyTitle: '🏁 ROUND {round} — PICK YOUR RACE',
       lobbySubtitle: 'Tap a tier to join before rival drivers fill all 4 grid spots in each race.',
+      lobbyR1Banner: '👉 FIRST RACE: Tap Tier 1 (left) to hit the track right away!',
+      lobbyR1Btn: '🏁 START TIER 1!',
       lobbyBack: '← Garage',
       lobbyFooterLeft: 'The other 2 tiers run in parallel and award championship points.',
       lobbyJoinedBadge: '✓ Joined T{tier}',
@@ -278,10 +306,14 @@
       portraitTip: '📱 Rotate phone to landscape for console-style controls',
       stickHint: '🕹️ Drag with left thumb to steer',
       goTxt: 'GO!',
-      kfDestroyed: '💥 RIVAL WRECKED!',
-      kfPlayerKo: '💥 CAR DESTROYED! NO RESPAWN',
-      kfAmmoEmpty: '🔫 OUT OF AMMO! GRAB YELLOW CRATES ON TRACK',
-      kfKoTotal: '💀 TOTAL WIPEOUT! ALL RIVALS WRECKED',
+      kfUnderpowered: '⚠️ {car} is underpowered for {tier} — good luck!',
+      kfPlayerWrecked: '💥 CAR DESTROYED! Knocked out (0 pts)',
+      kfRivalWrecked: '💥 {name} WRECKED! +{bounty} cr',
+      kfRivalBoom: '💥 {name} BLEW UP!',
+      kfKoBonus: '💀 TOTAL WIPEOUT! +{amt} cr BONUS (50% prize)',
+      kfAmmoEmpty: '🔫 OUT OF AMMO! Grab yellow crates on track',
+      kfSpikeRam: '⚡ SPIKED RAM on {name}! (-{dmg} HP)',
+      kfBarrelBoom: '🛢️ EXPLOSIVE BARREL DETONATED!',
 
       resTabRanking: '🏆 Standings (R.{round})',
       resTabRaces: '🏁 3 Round Races',
@@ -340,19 +372,35 @@
         bumper: ['Spiked Bumper', '2× ramming damage to rivals'],
         mines:  ['Mine Rack', '+1 extra mine per race'],
       },
+      trackBadges: {
+        poligono: 'NIGHT ASPHALT',
+        monegros: 'LOOSE GRAVEL',
+        mancha: 'RURAL MIX',
+        vigo: 'NIGHT HARBOR',
+        despenaperros: 'MOUNTAIN MIX',
+        fito: 'GREEN ASPHALT',
+        montjuic: 'FAST STREET',
+        alentejo: 'IBERIAN DIRT',
+        jarama: 'WIDE GP ASPHALT',
+        costasol: '300 KM/H HIGHWAY',
+        pirineos: 'WIDE MOUNTAIN',
+        estoril: 'WIDE GP ELITE',
+      },
+      crowdDuck: ['DUCK!', 'WATCH OUT!', 'YIKES!'],
+      crowdPanic: ['WATCH OUT!', 'MOVE!', 'WHOA!', 'GAS IT!', 'YEAH!'],
       currency: 'cr',
       playerName: 'YOU (Santi)',
       playerHudName: 'YOU',
     },
   };
 
+  // CrazyGames requirement: Default language is always English unless player explicitly switched to ES
   function detectLang() {
     try {
       const saved = global.localStorage.getItem(LANG_KEY);
       if (saved === 'es' || saved === 'en') return saved;
     } catch (_) {}
-    const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-    return nav.startsWith('es') ? 'es' : 'en';
+    return 'en';
   }
 
   let currentLang = detectLang();
@@ -394,6 +442,14 @@
       const dict = STRINGS[currentLang] || STRINGS.en;
       const pair = (dict.upgrades && dict.upgrades[id]) || [id, ''];
       return { name: pair[0], desc: pair[1] };
+    },
+    trackBadge(trackId, fallback = '') {
+      const dict = STRINGS[currentLang] || STRINGS.en;
+      return (dict.trackBadges && dict.trackBadges[trackId]) || fallback;
+    },
+    crowdList(key) {
+      const dict = STRINGS[currentLang] || STRINGS.en;
+      return dict[key] || STRINGS.en[key] || ['!'];
     },
     applyStaticDOM() {
       document.querySelectorAll('[data-i18n]').forEach((el) => {
