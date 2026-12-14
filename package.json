@@ -6,7 +6,7 @@
   "scripts": {
     "build:css": "tailwindcss -i ./styles/input.css -o ./styles/app.css --minify",
     "watch:css": "tailwindcss -i ./styles/input.css -o ./styles/app.css --watch",
-    "build:crazygames": "npm run build:css && mkdir -p dist && rm -f dist/rally80s-crazygames.zip && python3 -c \"import zipfile,os; z=zipfile.ZipFile('dist/rally80s-crazygames.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in ['index.html','styles/app.css','src/platform.js','src/i18n.js','src/assets.js','src/game.js']+[os.path.join('assets',a) for a in sorted(os.listdir('assets'))]]; z.close(); print('Built dist/rally80s-crazygames.zip')\"",
+    "build:crazygames": "npm run build:css && node scripts/build-crazygames.js",
     "dev": "npx --yes serve .",
     "verify": "node -e \"const fs=require('fs'); for (const f of ['src/platform.js','src/i18n.js','src/assets.js','src/game.js','sw.js']) new Function(fs.readFileSync(f,'utf8')); console.log('All JS syntax OK');\""
   },

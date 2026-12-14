@@ -1048,14 +1048,28 @@
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
-    function resize() {
+    let lastCanvasCssW = 0, lastCanvasCssH = 0, lastCanvasDpr = 1;
+    function ensureCanvasSize() {
+      const cssW = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth || 800));
+      const cssH = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight || 450));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      const targetW = Math.floor(cssW * dpr);
+      const targetH = Math.floor(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH || lastCanvasDpr !== dpr) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        lastCanvasCssW = cssW;
+        lastCanvasCssH = cssH;
+        lastCanvasDpr = dpr;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: cssW, h: cssH };
     }
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', ensureCanvasSize);
+    if (typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(() => ensureCanvasSize()).observe(canvas); } catch (_) {}
+    }
+    ensureCanvasSize();
 
     function drawCarSprite(x, y, angle, spec, opts = {}) {
       const { steer = 0, nitro = false, firing = false, bumperLvl = 0, hpRatio = 1, night = false, name = null, isPlayer = false } = opts;
@@ -4139,9 +4153,9 @@
     // =========================================================================
     // 11. INPUTS & EVENT WIRING
     // =========================================================================
-    // Auto-detect touch devices vs desktop mouse/keyboard so PC players get a clean unobstructed viewport!
-    const isCoarsePointer = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
-    if (isCoarsePointer) document.body.classList.add('touch-ui');
+    // Auto-detect mobile touchscreens vs desktop mouse/keyboard (safe for CrazyGames QA simulator!)
+    const isCoarseOnly = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(hover: hover)').matches;
+    if (isCoarseOnly) document.body.classList.add('touch-ui');
     window.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') document.body.classList.add('touch-ui');
     }, { passive: true });
@@ -4442,12 +4456,17 @@
     // Main loop
     let lastNow = performance.now();
     function frame(now) {
-      const dt = Math.min((now - lastNow) / 1000, 0.05);
-      lastNow = now;
-      if (screenMode === 'intro') updateAndDrawIntro(dt);
-      else if (screenMode === 'race') { stepRace(dt); drawRace(dt); }
-      else { ctx.fillStyle = '#0f141d'; ctx.fillRect(0, 0, window.innerWidth, window.innerHeight); }
       requestAnimationFrame(frame);
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
+      lastNow = now;
+      try {
+        const { w, h } = ensureCanvasSize();
+        if (screenMode === 'intro') updateAndDrawIntro(dt);
+        else if (screenMode === 'race') { stepRace(dt); drawRace(dt); }
+        else { ctx.fillStyle = '#0f141d'; ctx.fillRect(0, 0, w, h); }
+      } catch (err) {
+        console.error('Frame render error:', err);
+      }
     }
 
     startIntro();

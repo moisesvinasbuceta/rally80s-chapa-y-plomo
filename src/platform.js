@@ -6,12 +6,15 @@
   const RACES_PER_MIDGAME = 2;
 
   const state = {
-    initialized: false,
+    sdkReady: false,
     isCrazyGames: false,
     adInProgress: false,
+    sdkMuted: false,
     racesCompleted: 0,
     lastMidgameAt: 0,
     audioHook: null,
+    pendingGameplay: null, // 'start' | 'stop' | null
+    gameplayActive: false,
     commercialSafe: true, // PEGI 7 / Teen-safe build for CrazyGames, Poki & Google Play
   };
 
@@ -19,9 +22,25 @@
     return (global.CrazyGames && global.CrazyGames.SDK) ? global.CrazyGames.SDK : null;
   }
 
-  function muteForAd(muted) {
+  function applyMuteState() {
+    const shouldMute = state.adInProgress || state.sdkMuted || document.hidden;
     if (state.audioHook && typeof state.audioHook.setAdMuted === 'function') {
-      state.audioHook.setAdMuted(muted);
+      state.audioHook.setAdMuted(shouldMute);
+    }
+  }
+
+  function sendGameplayState(next) {
+    const sdk = getSdk();
+    if (!sdk || !state.sdkReady || !sdk.game) {
+      state.pendingGameplay = next;
+      return;
+    }
+    if (next === 'start' && !state.gameplayActive) {
+      state.gameplayActive = true;
+      try { if (typeof sdk.game.gameplayStart === 'function') sdk.game.gameplayStart(); } catch (_) {}
+    } else if (next === 'stop' && state.gameplayActive) {
+      state.gameplayActive = false;
+      try { if (typeof sdk.game.gameplayStop === 'function') sdk.game.gameplayStop(); } catch (_) {}
     }
   }
 
@@ -40,7 +59,7 @@
         <div style="font-size:11px;letter-spacing:0.14em;color:#f59e0b;font-weight:900;margin-bottom:8px;">CRAZYGAMES SDK · TEST REWARDED AD</div>
         <div style="font-size:14px;font-weight:800;margin-bottom:10px;">${label}</div>
         <div id="cg-sim-timer" style="font-size:28px;font-weight:900;color:#fde047;">2s</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:8px;">En CrazyGames aquí se reproduce un anuncio de vídeo real</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:8px;">Rewarded video preview</div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -65,55 +84,64 @@
     async init(audioHook) {
       state.audioHook = audioHook || null;
 
-      // CrazyGames QA requirement: silence audio whenever tab/window loses visibility
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          muteForAd(true);
-        } else if (!state.adInProgress) {
-          muteForAd(false);
-        }
+        applyMuteState();
       });
 
       const sdk = getSdk();
-      if (!sdk) {
-        state.initialized = true;
+      if (!sdk || typeof sdk.init !== 'function') {
         return;
       }
       try {
         await sdk.init();
-        state.initialized = true;
+        state.sdkReady = true;
         const env = sdk.environment || '';
         state.isCrazyGames = (env === 'crazygames' || env === 'local');
+
+        // Listen to CrazyGames frame muteAudio setting
+        if (sdk.game && sdk.game.settings) {
+          state.sdkMuted = !!sdk.game.settings.muteAudio;
+          applyMuteState();
+        }
+        if (sdk.game && typeof sdk.game.addSettingsChangeListener === 'function') {
+          sdk.game.addSettingsChangeListener((settings) => {
+            if (settings && typeof settings.muteAudio === 'boolean') {
+              state.sdkMuted = settings.muteAudio;
+              applyMuteState();
+            }
+          });
+        }
+
+        // Flush any gameplay state queued while SDK was initializing
+        if (state.pendingGameplay === 'start') {
+          sendGameplayState('start');
+        }
+        state.pendingGameplay = null;
       } catch (_) {
-        state.initialized = true;
+        state.sdkReady = false;
         state.isCrazyGames = false;
       }
     },
 
     gameplayStart() {
-      const sdk = getSdk();
-      if (sdk && sdk.game && typeof sdk.game.gameplayStart === 'function') {
-        try { sdk.game.gameplayStart(); } catch (_) {}
-      }
+      sendGameplayState('start');
     },
 
     gameplayStop() {
-      const sdk = getSdk();
-      if (sdk && sdk.game && typeof sdk.game.gameplayStop === 'function') {
-        try { sdk.game.gameplayStop(); } catch (_) {}
-      }
+      sendGameplayState('stop');
     },
 
     happytime() {
       const sdk = getSdk();
-      if (sdk && sdk.game && typeof sdk.game.happytime === 'function') {
+      if (sdk && state.sdkReady && sdk.game && typeof sdk.game.happytime === 'function') {
         try { sdk.game.happytime(); } catch (_) {}
       }
     },
 
     loadData(key) {
+      // Only read SDK.data AFTER sdk.init() completes; always safe with localStorage!
       const sdk = getSdk();
-      if (sdk && sdk.data && typeof sdk.data.getItem === 'function') {
+      if (sdk && state.sdkReady && sdk.data && typeof sdk.data.getItem === 'function') {
         try {
           const v = sdk.data.getItem(key);
           if (v !== null && v !== undefined) return v;
@@ -124,7 +152,7 @@
 
     saveData(key, value) {
       const sdk = getSdk();
-      if (sdk && sdk.data && typeof sdk.data.setItem === 'function') {
+      if (sdk && state.sdkReady && sdk.data && typeof sdk.data.setItem === 'function') {
         try { sdk.data.setItem(key, value); } catch (_) {}
       }
       try { global.localStorage.setItem(key, value); } catch (_) {}
@@ -134,26 +162,26 @@
       if (state.adInProgress) return;
       const sdk = getSdk();
 
-      if (sdk && sdk.ad && typeof sdk.ad.requestAd === 'function' && state.isCrazyGames) {
+      if (sdk && state.sdkReady && sdk.ad && typeof sdk.ad.requestAd === 'function' && state.isCrazyGames) {
         state.adInProgress = true;
-        muteForAd(true);
+        applyMuteState();
         try {
           sdk.ad.requestAd('rewarded', {
-            adStarted: () => { muteForAd(true); },
+            adStarted: () => { applyMuteState(); },
             adFinished: () => {
               state.adInProgress = false;
-              muteForAd(false);
+              applyMuteState();
               if (onReward) onReward();
             },
             adError: () => {
               state.adInProgress = false;
-              muteForAd(false);
+              applyMuteState();
               if (onError) onError();
             },
           });
         } catch (_) {
           state.adInProgress = false;
-          muteForAd(false);
+          applyMuteState();
           if (onError) onError();
         }
         return;
@@ -161,10 +189,10 @@
 
       // Preview / offline / GitHub Pages simulation so player can test the rewarded loop end-to-end
       state.adInProgress = true;
-      muteForAd(true);
+      applyMuteState();
       showSimulatedAdOverlay(label, () => {
         state.adInProgress = false;
-        muteForAd(false);
+        applyMuteState();
         if (onReward) onReward();
       });
     },
@@ -181,31 +209,31 @@
         && (state.racesCompleted % RACES_PER_MIDGAME === 0)
         && (now - state.lastMidgameAt >= MIN_MIDGAME_INTERVAL_MS);
 
-      if (!due || state.adInProgress || !sdk || !sdk.ad || !state.isCrazyGames) {
+      if (!due || state.adInProgress || !sdk || !state.sdkReady || !sdk.ad || !state.isCrazyGames) {
         finish();
         return;
       }
 
       state.adInProgress = true;
       state.lastMidgameAt = now;
-      muteForAd(true);
+      applyMuteState();
       try {
         sdk.ad.requestAd('midgame', {
-          adStarted: () => { muteForAd(true); },
+          adStarted: () => { applyMuteState(); },
           adFinished: () => {
             state.adInProgress = false;
-            muteForAd(false);
+            applyMuteState();
             finish();
           },
           adError: () => {
             state.adInProgress = false;
-            muteForAd(false);
+            applyMuteState();
             finish();
           },
         });
       } catch (_) {
         state.adInProgress = false;
-        muteForAd(false);
+        applyMuteState();
         finish();
       }
     },
