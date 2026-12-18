@@ -31,9 +31,7 @@ fs.mkdirSync(path.join(stageDir, 'assets'), { recursive: true });
 for (const rel of ['index.html', 'manifest.webmanifest', 'styles/app.css']) {
   fs.copyFileSync(path.join(root, rel), path.join(stageDir, rel));
 }
-for (const file of fs.readdirSync(path.join(root, 'assets')).sort()) {
-  fs.copyFileSync(path.join(root, 'assets', file), path.join(stageDir, 'assets', file));
-}
+fs.cpSync(path.join(root, 'assets'), path.join(stageDir, 'assets'), { recursive: true });
 
 // Convert JS files to ASCII-safe UTF-16 escapes and verify syntax
 for (const file of ['platform.js', 'i18n.js', 'assets.js', 'game.js']) {

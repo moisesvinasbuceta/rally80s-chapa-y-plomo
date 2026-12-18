@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rally80s-chapa-y-plomo-v5';
+const CACHE_NAME = 'rally80s-chapa-y-plomo-v6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,22 @@ const PRECACHE_ASSETS = [
   './assets/porsche911.jpg',
   './assets/porsche911_dmg.jpg',
   './assets/testarossa.jpg',
-  './assets/testarossa_dmg.jpg'
+  './assets/testarossa_dmg.jpg',
+  './assets/sprites/car_seat127.png',
+  './assets/sprites/car_r4.png',
+  './assets/sprites/car_fiesta.png',
+  './assets/sprites/car_taunus.png',
+  './assets/sprites/car_audi80.png',
+  './assets/sprites/car_porsche911.png',
+  './assets/sprites/car_testarossa.png',
+  './assets/sprites/car_wreck.png',
+  './assets/sprites/prop_pine.png',
+  './assets/sprites/prop_olive.png',
+  './assets/sprites/prop_palm.png',
+  './assets/sprites/prop_rock.png',
+  './assets/sprites/prop_cortijo.png',
+  './assets/sprites/prop_warehouse.png',
+  './assets/sprites/prop_barrel.png'
 ];
 
 self.addEventListener('install', (event) => {

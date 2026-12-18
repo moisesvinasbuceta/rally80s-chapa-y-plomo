@@ -368,7 +368,7 @@
         engine: ['Engine / Carburetor', '+7% top speed & acceleration'],
         tires:  ['Rally Tires', '+12% grip & drift control'],
         armor:  ['Reinforced Chassis', '+28% bullet & crash armor'],
-        gun:    ['Hood Machine Gun', '+25% damage & +8 max ammo'],
+        gun:    ['Hood Machine Gun', '+25% damage & +10 max ammo'],
         bumper: ['Spiked Bumper', '2× ramming damage to rivals'],
         mines:  ['Mine Rack', '+1 extra mine per race'],
       },

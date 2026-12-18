@@ -323,3 +323,4 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .pts-pop { animation: popIn 420ms ease forwards; }
+    .hidden { display: none !important; }
